@@ -2,7 +2,7 @@
 
 Plataforma para artistas digitais gerenciarem clientes, comissões, prazos, finanças, arquivos e portfólio.
 
-> Fase atual: **1 — Identidade e autenticação** (concluída). Veja [docs/00-arquitetura-e-plano-fase-0.md](docs/00-arquitetura-e-plano-fase-0.md), as decisões em [docs/adr/](docs/adr/) e os relatórios em [docs/relatorios/](docs/relatorios/).
+> Fase atual: **2 — Operação principal** (concluída: clientes, comissões e Work Queue). Veja [docs/00-arquitetura-e-plano-fase-0.md](docs/00-arquitetura-e-plano-fase-0.md), as decisões em [docs/adr/](docs/adr/) e os relatórios em [docs/relatorios/](docs/relatorios/).
 
 ## Estrutura
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LayoutDashboard, Settings } from '@lucide/vue'
+import { ClipboardList, KanbanSquare, LayoutDashboard, Settings, Users } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import {
@@ -26,8 +26,13 @@ const { isMobile, setOpenMobile } = useSidebar()
 // Só módulos já implementados aparecem; os demais entram em cada fase
 const items = [
   { name: 'overview', label: 'nav.overview', icon: LayoutDashboard },
+  { name: 'clients', label: 'nav.clients', icon: Users },
+  { name: 'commissions', label: 'nav.commissions', icon: ClipboardList },
+  { name: 'work-queue', label: 'nav.workQueue', icon: KanbanSquare },
   { name: 'settings', label: 'nav.settings', icon: Settings },
 ] as const
+
+const isActive = (name: string) => (route.meta.nav ?? route.name) === name
 
 function onNavigate() {
   if (isMobile.value) setOpenMobile(false)
@@ -46,14 +51,10 @@ function onNavigate() {
         <SidebarGroupContent>
           <SidebarMenu>
             <SidebarMenuItem v-for="item in items" :key="item.name">
-              <SidebarMenuButton
-                as-child
-                :is-active="route.name === item.name"
-                :tooltip="t(item.label)"
-              >
+              <SidebarMenuButton as-child :is-active="isActive(item.name)" :tooltip="t(item.label)">
                 <RouterLink
                   :to="{ name: item.name }"
-                  :aria-current="route.name === item.name ? 'page' : undefined"
+                  :aria-current="isActive(item.name) ? 'page' : undefined"
                   @click="onNavigate"
                 >
                   <component :is="item.icon" />

@@ -1,90 +1,280 @@
 <script setup lang="ts">
-import { Inbox, Settings } from '@lucide/vue'
-import { computed } from 'vue'
+import { AlertTriangle, ClipboardList, Inbox, ListTodo, Plus, UserPlus, Users } from '@lucide/vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import QueryError from '@/components/shared/QueryError.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import ActivityList from '@/features/activity/ActivityList.vue'
+import ClientFormDialog from '@/features/clients/ClientFormDialog.vue'
+import CommissionFormDialog from '@/features/commissions/CommissionFormDialog.vue'
+import CommissionListItem from '@/features/commissions/CommissionListItem.vue'
+import { STATUSES } from '@/features/commissions/constants'
+import StatusBadge from '@/features/commissions/StatusBadge.vue'
+import TaskDialog from '@/features/work-queue/TaskDialog.vue'
 import { useCurrentWorkspaceQuery } from '@/features/workspace/api'
 import { useSessionStore } from '@/stores/session'
 import { formatDate } from '@/utils/format'
+import { useDashboardQuery } from './api'
 
 const { t } = useI18n()
 const session = useSessionStore()
-const { data: workspace, isPending, isError, refetch } = useCurrentWorkspaceQuery()
+const { data: workspace, isPending: workspacePending } = useCurrentWorkspaceQuery()
+const { data: dash, isPending, isError, refetch } = useDashboardQuery()
 
 const firstName = computed(() => session.user?.name.split(' ')[0] ?? '')
+const timeZone = computed(() => workspace.value?.timezone)
 
-const details = computed(() => {
-  const w = workspace.value
-  if (!w) return []
+// Indicadores sempre do banco (GET /dashboard)
+const kpis = computed(() => {
+  const d = dash.value
+  if (!d) return []
   return [
-    { label: t('overview.currency'), value: t(`currencies.${w.default_currency}`) },
-    { label: t('overview.timezone'), value: w.timezone },
-    { label: t('overview.role'), value: w.role ? t(`roles.${w.role}`) : '—' },
-    { label: t('overview.members'), value: String(w.members_count ?? '—') },
-    { label: t('overview.createdAt'), value: formatDate(w.created_at, w.timezone) },
+    {
+      key: 'active',
+      label: t('dashboard.activeCommissions'),
+      value: d.active_commissions,
+      icon: ClipboardList,
+      to: { name: 'commissions' },
+    },
+    {
+      key: 'inquiries',
+      label: t('dashboard.newInquiries'),
+      value: d.new_inquiries,
+      icon: Inbox,
+      to: { name: 'commissions' },
+    },
+    {
+      key: 'overdue',
+      label: t('dashboard.overdue'),
+      value: d.overdue_commissions,
+      icon: AlertTriangle,
+      danger: d.overdue_commissions > 0,
+      hint: d.overdue_tasks ? t('dashboard.overdueTasks', d.overdue_tasks) : undefined,
+      to: { name: 'commissions' },
+    },
+    {
+      key: 'tasks',
+      label: t('dashboard.openTasks'),
+      value: d.open_tasks,
+      icon: ListTodo,
+      to: { name: 'work-queue' },
+    },
+    {
+      key: 'clients',
+      label: t('dashboard.clients'),
+      value: d.clients_count,
+      icon: Users,
+      to: { name: 'clients' },
+    },
   ]
 })
+
+const statusMax = computed(() => Math.max(1, ...Object.values(dash.value?.status_counts ?? {})))
+const isEmpty = computed(
+  () => !!dash.value && dash.value.clients_count === 0 && dash.value.active_commissions === 0,
+)
+
+const clientOpen = ref(false)
+const commissionOpen = ref(false)
+const taskOpen = ref(false)
 </script>
 
 <template>
-  <div class="mx-auto grid max-w-5xl gap-6">
-    <div>
-      <h2 class="text-2xl font-semibold tracking-tight">
-        {{ t('overview.greeting', { name: firstName }) }}
-      </h2>
-      <p class="mt-1 text-sm text-muted-foreground">{{ t('overview.subtitle') }}</p>
+  <div class="mx-auto grid max-w-6xl gap-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-semibold tracking-tight">
+          {{ t('overview.greeting', { name: firstName }) }}
+        </h2>
+        <p class="mt-1 text-sm text-muted-foreground">
+          {{ t('overview.subtitle') }}
+          <span v-if="workspace" class="text-foreground" data-testid="overview-workspace-name">{{
+            workspace.name
+          }}</span>
+          <Skeleton v-else-if="workspacePending" class="inline-block h-4 w-24 align-middle" />
+        </p>
+      </div>
+      <!-- Ações rápidas -->
+      <div class="flex flex-wrap gap-2" :aria-label="t('dashboard.quickActions')">
+        <Button @click="commissionOpen = true">
+          <Plus />
+          {{ t('commissions.new') }}
+        </Button>
+        <Button variant="outline" @click="clientOpen = true">
+          <UserPlus />
+          {{ t('clients.new') }}
+        </Button>
+        <Button variant="outline" @click="taskOpen = true">
+          <ListTodo />
+          {{ t('tasks.new') }}
+        </Button>
+      </div>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-[2fr_3fr]">
-      <!-- Workspace ativo (dados reais da API) -->
-      <Card>
-        <CardHeader>
-          <CardDescription>{{ t('overview.workspaceCard') }}</CardDescription>
-          <CardTitle v-if="workspace" class="flex items-center gap-2 text-lg">
-            <span class="truncate" data-testid="overview-workspace-name">{{ workspace.name }}</span>
-            <Badge variant="secondary">{{ workspace.plan.name }}</Badge>
-          </CardTitle>
-          <Skeleton v-else-if="isPending" class="h-6 w-40" />
-        </CardHeader>
-        <CardContent>
-          <div v-if="isPending" class="grid gap-3" aria-busy="true">
-            <Skeleton v-for="n in 5" :key="n" class="h-4 w-full" />
-          </div>
+    <QueryError v-if="isError" @retry="refetch()" />
 
-          <div v-else-if="isError" role="alert" class="grid gap-3">
-            <p class="text-sm text-destructive">{{ t('overview.loadError') }}</p>
-            <Button variant="outline" size="sm" class="w-fit" @click="refetch()">
-              {{ t('common.retry') }}
-            </Button>
-          </div>
+    <div v-else-if="isPending" class="grid grid-cols-2 gap-4 lg:grid-cols-5" aria-busy="true">
+      <Skeleton v-for="n in 5" :key="n" class="h-24 w-full" />
+    </div>
 
-          <dl v-else class="grid gap-3 text-sm">
-            <div v-for="item in details" :key="item.label" class="flex justify-between gap-4">
-              <dt class="shrink-0 text-muted-foreground">{{ item.label }}</dt>
-              <dd class="truncate text-right font-medium">{{ item.value }}</dd>
-            </div>
-          </dl>
-        </CardContent>
-      </Card>
+    <template v-else-if="dash">
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <RouterLink
+          v-for="k in kpis"
+          :key="k.key"
+          :to="k.to"
+          class="group"
+          :data-testid="`kpi-${k.key}`"
+        >
+          <Card class="h-full gap-2 py-4 transition-colors group-hover:border-primary/40">
+            <CardHeader class="flex flex-row items-center justify-between px-4">
+              <CardDescription>{{ k.label }}</CardDescription>
+              <component :is="k.icon" class="size-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent class="px-4">
+              <p
+                class="text-2xl font-semibold tabular-nums"
+                :class="{ 'text-destructive': k.danger }"
+                data-testid="kpi-value"
+              >
+                {{ k.value }}
+              </p>
+              <p v-if="k.hint" class="text-xs text-destructive">{{ k.hint }}</p>
+            </CardContent>
+          </Card>
+        </RouterLink>
+      </div>
 
-      <!-- Sem módulos de operação ainda: estado vazio honesto, sem números fictícios -->
-      <Card class="flex flex-col items-center justify-center gap-3 p-8 text-center">
+      <!-- Estúdio vazio: orienta o primeiro passo -->
+      <Card v-if="isEmpty" class="items-center gap-3 p-8 text-center">
         <div class="flex size-12 items-center justify-center rounded-full bg-secondary">
           <Inbox class="size-5 text-muted-foreground" />
         </div>
         <h3 class="font-medium">{{ t('overview.emptyTitle') }}</h3>
         <p class="max-w-sm text-sm text-muted-foreground">{{ t('overview.emptyText') }}</p>
-        <Button variant="outline" size="sm" as-child>
-          <RouterLink :to="{ name: 'settings' }">
-            <Settings />
-            {{ t('overview.editSettings') }}
-          </RouterLink>
+        <Button size="sm" @click="clientOpen = true">
+          <UserPlus />
+          {{ t('clients.new') }}
         </Button>
       </Card>
-    </div>
+
+      <div class="grid gap-4 lg:grid-cols-3">
+        <Card class="lg:col-span-2">
+          <CardHeader class="flex flex-row items-center justify-between">
+            <CardTitle>{{ t('dashboard.upcoming') }}</CardTitle>
+            <RouterLink
+              :to="{ name: 'commissions' }"
+              class="text-sm text-primary-text hover:underline"
+            >
+              {{ t('dashboard.seeAll') }}
+            </RouterLink>
+          </CardHeader>
+          <CardContent>
+            <p v-if="!dash.upcoming_deadlines.length" class="text-sm text-muted-foreground">
+              {{ t('dashboard.upcomingEmpty') }}
+            </p>
+            <ul v-else class="grid gap-2">
+              <li v-for="c in dash.upcoming_deadlines" :key="c.id">
+                <CommissionListItem :commission="c" />
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{{ t('dashboard.statusDistribution') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul class="grid gap-2" data-testid="status-distribution">
+              <li
+                v-for="s in STATUSES"
+                :key="s"
+                class="grid grid-cols-[9.5rem_1fr_2rem] items-center gap-2"
+              >
+                <StatusBadge :status="s" />
+                <div class="h-2 overflow-hidden rounded-full bg-secondary">
+                  <div
+                    class="h-full rounded-full bg-brand transition-all"
+                    :style="{ width: `${(dash.status_counts[s] / statusMax) * 100}%` }"
+                  />
+                </div>
+                <span class="text-right text-sm tabular-nums">{{ dash.status_counts[s] }}</span>
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
+
+        <Card class="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>{{ t('activity.title') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ActivityList :items="dash.recent_activity" :time-zone="timeZone" />
+          </CardContent>
+        </Card>
+
+        <div class="grid content-start gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>{{ t('dashboard.recentClients') }}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p v-if="!dash.recent_clients.length" class="text-sm text-muted-foreground">
+                {{ t('clients.emptyTitle') }}
+              </p>
+              <ul v-else class="grid gap-2">
+                <li
+                  v-for="c in dash.recent_clients"
+                  :key="c.id"
+                  class="flex items-center justify-between gap-2 text-sm"
+                >
+                  <RouterLink
+                    :to="{ name: 'client-detail', params: { id: c.id } }"
+                    class="truncate hover:underline"
+                  >
+                    {{ c.name }}
+                  </RouterLink>
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    formatDate(c.created_at, timeZone)
+                  }}</span>
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card v-if="workspace">
+            <CardHeader>
+              <CardDescription>{{ t('overview.workspaceCard') }}</CardDescription>
+              <CardTitle class="flex items-center gap-2">
+                <span class="truncate">{{ workspace.name }}</span>
+                <Badge variant="secondary">{{ workspace.plan.name }}</Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent class="grid gap-2 text-sm">
+              <div class="flex justify-between gap-4">
+                <span class="text-muted-foreground">{{ t('overview.currency') }}</span>
+                <span class="font-medium">{{ t(`currencies.${workspace.default_currency}`) }}</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-muted-foreground">{{ t('overview.timezone') }}</span>
+                <span class="font-medium">{{ workspace.timezone }}</span>
+              </div>
+              <p class="mt-2 rounded-md bg-secondary px-3 py-2 text-xs text-muted-foreground">
+                {{ t('dashboard.financeNote') }}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </template>
+
+    <ClientFormDialog v-model:open="clientOpen" />
+    <CommissionFormDialog v-model:open="commissionOpen" />
+    <TaskDialog v-model:open="taskOpen" />
   </div>
 </template>

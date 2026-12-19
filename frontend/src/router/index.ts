@@ -7,6 +7,8 @@ declare module 'vue-router' {
     title?: string
     requiresAuth?: boolean
     guestOnly?: boolean
+    // Item da navegação que fica ativo (páginas de detalhe)
+    nav?: string
   }
 }
 
@@ -23,6 +25,38 @@ export const router = createRouter({
           name: 'overview',
           component: () => import('@/features/dashboard/OverviewPage.vue'),
           meta: { title: 'nav.overview' },
+        },
+        {
+          path: 'clients',
+          name: 'clients',
+          component: () => import('@/features/clients/ClientsPage.vue'),
+          meta: { title: 'nav.clients' },
+        },
+        {
+          path: 'clients/:id',
+          name: 'client-detail',
+          component: () => import('@/features/clients/ClientDetailPage.vue'),
+          props: true,
+          meta: { title: 'nav.clients', nav: 'clients' },
+        },
+        {
+          path: 'commissions',
+          name: 'commissions',
+          component: () => import('@/features/commissions/CommissionsPage.vue'),
+          meta: { title: 'nav.commissions' },
+        },
+        {
+          path: 'commissions/:id',
+          name: 'commission-detail',
+          component: () => import('@/features/commissions/CommissionDetailPage.vue'),
+          props: true,
+          meta: { title: 'nav.commissions', nav: 'commissions' },
+        },
+        {
+          path: 'work-queue',
+          name: 'work-queue',
+          component: () => import('@/features/work-queue/WorkQueuePage.vue'),
+          meta: { title: 'nav.workQueue' },
         },
         {
           path: 'settings',

@@ -41,4 +41,10 @@ class CurrentWorkspace
     {
         return $this->role ?? throw new LogicException('Nenhum workspace resolvido nesta requisição.');
     }
+
+    // Data de hoje no fuso do workspace (prazos são datas, não instantes: docs/00, 2.14)
+    public function today(): string
+    {
+        return now($this->workspace()->timezone)->toDateString();
+    }
 }

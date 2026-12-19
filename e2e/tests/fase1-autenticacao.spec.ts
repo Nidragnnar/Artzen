@@ -1,25 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { cadastrar, emailUnico, SENHA } from './helpers'
 
 // Fase 1: cadastro, login, logout, workspace e isolamento — contra a API real
 // Cada teste cria contas novas com e-mail único (o banco de desenvolvimento tem backup antes da execução)
-
-const SENHA = 'pixelart2026'
-
-function emailUnico(prefixo: string) {
-  return `${prefixo}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@e2e.teste`
-}
-
-async function cadastrar(page: Page, nome: string, email: string, estudio?: string) {
-  await page.goto('/register')
-  await page.getByLabel('Nome', { exact: true }).fill(nome)
-  await page.getByLabel('E-mail').fill(email)
-  await page.getByLabel('Senha', { exact: true }).fill(SENHA)
-  await page.getByLabel('Confirmar senha').fill(SENHA)
-  if (estudio) await page.getByLabel(/Nome do estúdio/).fill(estudio)
-  await page.getByRole('button', { name: 'Criar conta' }).click()
-  // Primeira visita após subir o ambiente pode demorar (Vite compila sob demanda)
-  await expect(page).toHaveURL('/', { timeout: 15_000 })
-}
 
 async function abrirMenuUsuario(page: Page) {
   // No celular, o menu fica dentro da sidebar recolhida

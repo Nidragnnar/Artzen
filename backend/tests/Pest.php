@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -7,3 +9,16 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+/**
+ * Cria um artista com o próprio workspace e devolve [usuário, workspace].
+ *
+ * @return array{0: User, 1: Workspace}
+ */
+function artista(string $nome = 'Ana'): array
+{
+    $user = User::factory()->create(['name' => $nome]);
+    $workspace = Workspace::factory()->create(['owner_id' => $user->id, 'name' => "Estúdio $nome"]);
+
+    return [$user, $workspace];
+}
