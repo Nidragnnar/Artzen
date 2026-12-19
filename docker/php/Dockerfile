@@ -11,11 +11,11 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
-COPY php.ini /usr/local/etc/php/conf.d/zz-artisthub.ini
-COPY entrypoint.sh /usr/local/bin/artisthub-entrypoint
-RUN chmod +x /usr/local/bin/artisthub-entrypoint
+COPY php.ini /usr/local/etc/php/conf.d/zz-artzen.ini
+COPY entrypoint.sh /usr/local/bin/artzen-entrypoint
+RUN chmod +x /usr/local/bin/artzen-entrypoint
 
 WORKDIR /var/www/backend
 
-ENTRYPOINT ["artisthub-entrypoint"]
+ENTRYPOINT ["artzen-entrypoint"]
 CMD ["php-fpm"]

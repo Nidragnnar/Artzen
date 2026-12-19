@@ -21,11 +21,11 @@ describe('preferências', () => {
     store.toggleTheme()
     await nextTick()
     expect(document.documentElement.classList.contains('dark')).toBe(false)
-    expect(localStorage.getItem('artisthub.theme')).toBe('light')
+    expect(localStorage.getItem('artzen.theme')).toBe('light')
   })
 
   it('restaura o tema salvo', () => {
-    localStorage.setItem('artisthub.theme', 'light')
+    localStorage.setItem('artzen.theme', 'light')
     expect(usePreferencesStore().theme).toBe('light')
   })
 })

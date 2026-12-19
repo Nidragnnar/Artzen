@@ -6,7 +6,7 @@ it('responde 200 com todos os serviços operando', function () {
     $this->getJson('/api/v1/health')
         ->assertOk()
         ->assertJsonPath('data.status', 'ok')
-        ->assertJsonPath('data.app.name', 'ArtistHub')
+        ->assertJsonPath('data.app.name', 'Artzen')
         ->assertJsonPath('data.services.database.status', 'ok')
         ->assertJsonPath('data.services.redis.status', 'ok')
         ->assertJsonPath('data.services.storage.status', 'ok')

@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'ArtistHub'),
+    'name' => env('APP_NAME', 'Artzen'),
 
     // Versão exibida no health e na documentação da API
     'version' => env('APP_VERSION', '0.1.0'),

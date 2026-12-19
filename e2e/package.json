@@ -1,5 +1,5 @@
 {
-  "name": "artisthub-e2e",
+  "name": "artzen-e2e",
   "scripts": {
     "test": "playwright test",
     "install-browsers": "playwright install chromium"

@@ -60,7 +60,7 @@ return [
     ],
 
     'ui' => [
-        'title' => 'ArtistHub API',
+        'title' => 'Artzen API',
     ],
 
     /*

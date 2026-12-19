@@ -99,5 +99,5 @@ router.beforeEach(authGuard)
 
 router.afterEach((to) => {
   const key = to.meta.title
-  document.title = key ? `${i18n.global.t(key)} · ArtistHub` : 'ArtistHub'
+  document.title = key ? `${i18n.global.t(key)} · Artzen` : 'Artzen'
 })

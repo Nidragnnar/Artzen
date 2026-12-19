@@ -1,9 +1,9 @@
 {
   "identities": [
     {
-      "name": "artisthub-dev",
+      "name": "artzen-dev",
       "credentials": [
-        { "accessKey": "artisthub", "secretKey": "artisthub-dev-secret" }
+        { "accessKey": "artzen", "secretKey": "artzen-dev-secret" }
       ],
       "actions": ["Admin", "Read", "Write", "List", "Tagging"]
     }

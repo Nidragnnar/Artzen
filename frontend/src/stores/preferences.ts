@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 
 export type Theme = 'dark' | 'light'
 
-const STORAGE_KEY = 'artisthub.theme'
+const STORAGE_KEY = 'artzen.theme'
 
 function readTheme(): Theme {
   return localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark'

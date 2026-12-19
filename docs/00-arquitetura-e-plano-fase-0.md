@@ -1,7 +1,7 @@
-# ArtistHub — Arquitetura, conflitos técnicos e plano da Fase 0
+# Artzen — Arquitetura, conflitos técnicos e plano da Fase 0
 
 > Status: **aprovada em 2026-12-19** (Laravel 13, tudo em Docker, pastas padrão por domínio, portfólio renderizado pelo servidor). Decisões registradas em `docs/adr/`.
-> Data: 2026-12-19. Base: "ArtistHub — Master Product & Development Specification".
+> Data: 2026-12-19. Base: "Artzen — Master Product & Development Specification".
 
 ---
 
@@ -259,7 +259,7 @@ Até a Fase 5, o limite usa um plano padrão em `config/plans.php` (configuráve
 ## 4. Estrutura do repositório
 
 ```
-artisthub/
+artzen/
 ├─ backend/                      # Laravel 13
 │  ├─ app/
 │  │  ├─ Actions/<Domínio>/      # casos de uso (CreateClient, ChangeCommissionStatus…)
@@ -352,7 +352,7 @@ Extensões PHP na imagem: `pdo_pgsql`, `redis`, `intl`, `bcmath`, `gd` (ou `imag
 | `php` | — | Laravel (php-fpm) |
 | `queue` | — | `php artisan queue:work` |
 | `vite` | 5173 | dev server com HMR (polling) |
-| `postgres` | 5432 | banco `artisthub` e banco `artisthub_test` |
+| `postgres` | 5432 | banco `artzen` e banco `artzen_test` |
 | `redis` | 6379 | cache, filas, sessões, rate limit |
 | `seaweedfs` | 9000/9001 | S3 local + console |
 | `mailpit` | 8025 | caixa de e-mails de teste |

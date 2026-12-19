@@ -1,12 +1,12 @@
 #!/bin/sh
 # Prepara o backend antes de iniciar o processo do contêiner.
-# Só o serviço "php" executa a preparação (ARTISTHUB_SETUP=1); o worker apenas espera.
+# Só o serviço "php" executa a preparação (ARTZEN_SETUP=1); o worker apenas espera.
 set -e
 
 cd /var/www/backend
 
-if [ "${ARTISTHUB_SETUP:-0}" = "1" ]; then
-    rm -f /tmp/artisthub-ready
+if [ "${ARTZEN_SETUP:-0}" = "1" ]; then
+    rm -f /tmp/artzen-ready
 
     # Reinstala dependências quando o composer.lock muda
     lock_hash=$(sha1sum composer.lock | cut -d' ' -f1)
@@ -25,12 +25,12 @@ if [ "${ARTISTHUB_SETUP:-0}" = "1" ]; then
     fi
 
     echo "[setup] aguardando PostgreSQL"
-    until pg_isready -h "${DB_HOST:-postgres}" -U "${DB_USERNAME:-artisthub}" -q; do sleep 1; done
+    until pg_isready -h "${DB_HOST:-postgres}" -U "${DB_USERNAME:-artzen}" -q; do sleep 1; done
 
     php artisan migrate --force
-    php artisan artisthub:storage-setup
+    php artisan artzen:storage-setup
 
-    touch /tmp/artisthub-ready
+    touch /tmp/artzen-ready
     echo "[setup] pronto"
 else
     echo "[worker] aguardando preparação do serviço php"

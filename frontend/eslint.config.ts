@@ -3,8 +3,8 @@ import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescri
 import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
 
 export default defineConfigWithVueTs(
-  { name: 'artisthub/arquivos', files: ['**/*.{ts,mts,tsx,vue}'] },
-  { name: 'artisthub/ignorados', ignores: ['dist/**', 'coverage/**', 'src/components/ui/**'] },
+  { name: 'artzen/arquivos', files: ['**/*.{ts,mts,tsx,vue}'] },
+  { name: 'artzen/ignorados', ignores: ['dist/**', 'coverage/**', 'src/components/ui/**'] },
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
   skipFormatting,

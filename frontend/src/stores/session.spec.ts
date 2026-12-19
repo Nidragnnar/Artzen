@@ -43,7 +43,7 @@ describe('sessão', () => {
 
     expect(session.isAuthenticated).toBe(true)
     expect(session.currentWorkspace?.id).toBe('w1')
-    expect(localStorage.getItem('artisthub.workspace')).toBe('w1')
+    expect(localStorage.getItem('artzen.workspace')).toBe('w1')
   })
 
   it('envia o workspace ativo no cabeçalho das requisições', async () => {
@@ -59,7 +59,7 @@ describe('sessão', () => {
   })
 
   it('descarta workspace salvo que o usuário não tem mais', async () => {
-    localStorage.setItem('artisthub.workspace', 'w-antigo')
+    localStorage.setItem('artzen.workspace', 'w-antigo')
     vi.spyOn(authApi, 'me').mockResolvedValue(payload)
     const session = useSessionStore()
 

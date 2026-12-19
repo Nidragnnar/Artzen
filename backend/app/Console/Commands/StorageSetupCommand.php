@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Support\Facades\Storage;
 
-#[Signature('artisthub:storage-setup')]
+#[Signature('artzen:storage-setup')]
 #[Description('Cria o bucket privado de arquivos, se ainda não existir')]
 class StorageSetupCommand extends Command
 {

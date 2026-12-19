@@ -1,7 +1,7 @@
 // Textos da interface em português do Brasil (idioma inicial)
 export default {
   app: {
-    name: 'ArtistHub',
+    name: 'Artzen',
     tagline: 'O estúdio do artista independente, organizado.',
   },
   common: {

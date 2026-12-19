@@ -1,4 +1,4 @@
-# ArtistHub
+# Artzen
 
 Plataforma para artistas digitais gerenciarem clientes, comissões, prazos, finanças, arquivos e portfólio.
 
@@ -31,14 +31,14 @@ Depois abra **http://localhost:8080** e crie uma conta. A tela de status fica em
 | Aplicação | http://localhost:8080 |
 | Documentação da API | http://localhost:8080/docs/api |
 | E-mails de teste (Mailpit) | http://localhost:8025 |
-| PostgreSQL | `localhost:5432` (usuário/senha `artisthub`) |
+| PostgreSQL | `localhost:5432` (usuário/senha `artzen`) |
 
 Parar: `docker compose down`. Apagar também os dados locais: `docker compose down -v`.
 
 ## Testes e qualidade
 
 ```powershell
-# Backend (Pest, banco artisthub_test separado)
+# Backend (Pest, banco artzen_test separado)
 docker compose exec php php artisan test
 
 # Backend: formatação e análise estática

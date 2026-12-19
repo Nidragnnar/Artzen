@@ -1,6 +1,6 @@
-# ArtistHub — ambiente de desenvolvimento
+# Artzen — ambiente de desenvolvimento
 # Uso: docker compose up -d   →   http://localhost:8080
-name: artisthub
+name: artzen
 
 services:
   nginx:
@@ -18,9 +18,9 @@ services:
   php:
     build: ./docker/php
     environment:
-      ARTISTHUB_SETUP: "1"
+      ARTZEN_SETUP: "1"
       DB_HOST: postgres
-      DB_USERNAME: artisthub
+      DB_USERNAME: artzen
     volumes:
       - ./backend:/var/www/backend
       - backend_vendor:/var/www/backend/vendor
@@ -32,7 +32,7 @@ services:
       s3:
         condition: service_started
     healthcheck:
-      test: ["CMD", "test", "-f", "/tmp/artisthub-ready"]
+      test: ["CMD", "test", "-f", "/tmp/artzen-ready"]
       interval: 5s
       retries: 120
       start_period: 30s
@@ -62,16 +62,16 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: artisthub
-      POSTGRES_USER: artisthub
-      POSTGRES_PASSWORD: artisthub
+      POSTGRES_DB: artzen
+      POSTGRES_USER: artzen
+      POSTGRES_PASSWORD: artzen
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U artisthub -d artisthub"]
+      test: ["CMD-SHELL", "pg_isready -U artzen -d artzen"]
       interval: 3s
       retries: 40
 

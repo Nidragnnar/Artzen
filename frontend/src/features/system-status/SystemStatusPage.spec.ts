@@ -9,7 +9,7 @@ import { ApiError, http } from '@/services/http'
 
 const report: HealthReport = {
   status: 'degraded',
-  app: { name: 'ArtistHub', version: '0.1.0', environment: 'local' },
+  app: { name: 'Artzen', version: '0.1.0', environment: 'local' },
   checked_at: '2026-12-19T12:00:00Z',
   services: {
     database: { status: 'ok', latency_ms: 3 },

@@ -12,7 +12,7 @@ Código montado de um disco Windows dentro de contêiner Linux é mais lento.
 - Entrada única em `http://localhost:8080`: `/api`, `/sanctum`, `/docs` → Laravel; resto → Vite.
 - `vendor/` e `node_modules/` ficam em volumes nomeados (fora do disco Windows).
 - Vite com `usePolling` para detectar alterações vindas do Windows.
-- Testes usam o banco `artisthub_test`, nunca o de desenvolvimento.
+- Testes usam o banco `artzen_test`, nunca o de desenvolvimento.
 
 ## Consequências
 - Não é preciso instalar PHP no Windows.

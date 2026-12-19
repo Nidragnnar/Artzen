@@ -5,7 +5,7 @@ import { ApiError, setUnauthorizedHandler, setWorkspaceIdResolver } from '@/serv
 import { queryClient } from '@/services/query-client'
 import type { SessionPayload, User, Workspace } from '@/types/api'
 
-const WORKSPACE_KEY = 'artisthub.workspace'
+const WORKSPACE_KEY = 'artzen.workspace'
 
 type SessionStatus = 'unknown' | 'authenticated' | 'guest'
 
