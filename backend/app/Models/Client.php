@@ -46,4 +46,20 @@ class Client extends Model
     {
         return $this->commissions()->whereIn('status', CommissionStatus::activeValues());
     }
+
+    /**
+     * @return HasMany<Transaction, $this>
+     */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * @return HasMany<StoredFile, $this>
+     */
+    public function files(): HasMany
+    {
+        return $this->hasMany(StoredFile::class);
+    }
 }

@@ -148,6 +148,7 @@ export interface Commission {
   references: CommissionReference[]
   is_overdue: boolean
   progress_percent?: number | null
+  payment?: CommissionPayment
   tasks_count?: number
   tasks_done_count?: number
   status_changed_at: string | null
@@ -209,6 +210,87 @@ export interface ActivityLog {
   created_at: string
 }
 
+// Situação de pagamento, calculada das receitas ligadas (centavos)
+export type PaymentStatus = 'unpaid' | 'partial' | 'paid'
+
+export interface CommissionPayment {
+  paid: number
+  pending: number
+  remaining: number
+  status: PaymentStatus | null
+}
+
+export type TransactionType = 'income' | 'expense'
+export type TransactionStatus = 'pending' | 'paid' | 'cancelled'
+
+export interface Transaction {
+  id: string
+  type: TransactionType
+  status: TransactionStatus
+  description: string
+  amount: Money
+  occurred_on: string // AAAA-MM-DD
+  category: string | null
+  notes: string | null
+  commission_id: string | null
+  client_id: string | null
+  commission?: { id: string; title: string } | null
+  client?: { id: string; name: string } | null
+  created_at: string
+  updated_at: string
+}
+
+export interface FinanceTotals {
+  income_paid: number
+  income_pending: number
+  expense_paid: number
+  expense_pending: number
+  profit: number
+}
+
+export interface FinanceReport {
+  period: 'month' | 'year'
+  from: string
+  to: string
+  summary: Partial<Record<Currency, FinanceTotals>>
+  receivable: Partial<Record<Currency, number>>
+  months:
+    | { month: number; totals: Partial<Record<Currency, { income: number; expense: number }>> }[]
+    | null
+}
+
+export interface StoredFile {
+  id: string
+  name: string
+  extension: string
+  mime: string
+  size: number
+  width: number | null
+  height: number | null
+  is_image: boolean
+  commission_id: string | null
+  client_id: string | null
+  commission?: { id: string; title: string } | null
+  client?: { id: string; name: string } | null
+  tags?: string[]
+  uploaded_by?: string | null
+  preview_url: string | null
+  download_url: string
+  created_at: string
+}
+
+export interface FilesPage extends Paginated<StoredFile> {
+  usage: { bytes: number; files: number }
+  limits: { max_upload_mb: number; extensions: string[] }
+}
+
+export interface DashboardMonth {
+  month: string // AAAA-MM
+  income: Partial<Record<Currency, number>>
+  commissions_created: number
+  tasks_done: number
+}
+
 export interface Dashboard {
   today: string
   active_commissions: number
@@ -221,4 +303,7 @@ export interface Dashboard {
   upcoming_deadlines: Commission[]
   recent_clients: Client[]
   recent_activity: ActivityLog[]
+  finance_month: Partial<Record<Currency, FinanceTotals>>
+  receivable: Partial<Record<Currency, number>>
+  monthly: DashboardMonth[]
 }

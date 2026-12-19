@@ -40,7 +40,7 @@ class ArchiveCommission
         return DB::transaction(function () use ($commission, $archived) {
             $commission->archived_at = $archived ? now() : null;
             $commission->save();
-            $this->activity->log($archived ? 'commission.archived' : 'commission.unarchived', $commission);
+            $this->activity->log($archived ? 'commission.archived' : 'commission.unarchived', $commission, ['title' => $commission->title]);
 
             return $commission;
         });

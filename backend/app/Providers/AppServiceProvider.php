@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\StoredFile;
 use App\Support\Workspace\CurrentWorkspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\RateLimiter;
@@ -27,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! $this->app->isProduction());
 
         Date::use(CarbonImmutable::class);
+
+        // Nomes curtos e estáveis nas tabelas polimórficas (taggables)
+        Relation::morphMap(['file' => StoredFile::class]);
 
         // Senha: mínimo 8, com letras e números; em produção, recusa senhas vazadas
         Password::defaults(fn () => $this->app->isProduction()

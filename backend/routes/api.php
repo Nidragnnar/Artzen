@@ -5,9 +5,12 @@ use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\CommissionController;
 use App\Http\Controllers\Api\V1\CommissionUpdateController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\FileController;
+use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\SubtaskController;
 use App\Http\Controllers\Api\V1\TaskController;
+use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +35,13 @@ Route::prefix('auth')->name('auth.')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/workspaces', [WorkspaceController::class, 'index'])->name('workspaces.index');
+
+    // Conteúdo de arquivo: link assinado e temporário + sessão de integrante (fora do cabeçalho de workspace,
+    // porque <img> e downloads não enviam cabeçalhos)
+    Route::get('/files/{file}/content', [FileController::class, 'content'])
+        ->middleware('signed:relative')
+        ->whereUuid('file')
+        ->name('files.content');
 
     // Rotas que dependem do workspace ativo (isolamento: ADR 0005)
     Route::middleware('workspace')->group(function () {
@@ -66,5 +76,14 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::patch('/subtasks/{subtask}', [SubtaskController::class, 'update'])->name('subtasks.update');
             Route::delete('/subtasks/{subtask}', [SubtaskController::class, 'destroy'])->name('subtasks.destroy');
         });
+
+        // Financeiro
+        Route::get('/finance/report', [FinanceController::class, 'report'])->name('finance.report');
+        Route::apiResource('transactions', TransactionController::class);
+
+        // Arquivos
+        Route::get('/files/tags', [FileController::class, 'tags'])->name('files.tags');
+        Route::apiResource('files', FileController::class)->except('update');
+        Route::patch('/files/{file}', [FileController::class, 'update'])->name('files.update');
     });
 });

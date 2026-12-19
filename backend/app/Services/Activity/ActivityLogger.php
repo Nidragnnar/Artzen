@@ -5,7 +5,9 @@ namespace App\Services\Activity;
 use App\Models\ActivityLog;
 use App\Models\Client;
 use App\Models\Commission;
+use App\Models\StoredFile;
 use App\Models\Task;
+use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -19,6 +21,8 @@ class ActivityLogger
         Client::class => 'client',
         Commission::class => 'commission',
         Task::class => 'task',
+        Transaction::class => 'transaction',
+        StoredFile::class => 'file',
     ];
 
     private const TEXT_FIELDS = ['notes', 'internal_notes', 'description', 'references'];
@@ -68,6 +72,7 @@ class ActivityLogger
         return match (true) {
             $subject instanceof Client => $subject->id,
             $subject instanceof Commission => $subject->client_id,
+            $subject instanceof Transaction, $subject instanceof StoredFile => $subject->client_id,
             default => null,
         };
     }

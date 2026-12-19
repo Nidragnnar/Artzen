@@ -89,8 +89,8 @@ function useInvalidateCommissions() {
   const queryClient = useQueryClient()
   return () =>
     Promise.all(
-      ['commissions', 'clients', 'tasks', 'dashboard'].map((key) =>
-        queryClient.invalidateQueries({ queryKey: [key] }),
+      ['commissions', 'clients', 'tasks', 'dashboard', 'transactions', 'finance', 'files'].map(
+        (key) => queryClient.invalidateQueries({ queryKey: [key] }),
       ),
     )
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Auth\RegisterUser;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RejectRevokedSession;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
@@ -57,6 +58,8 @@ class AuthController extends Controller
      */
     public function logout(Request $request): Response
     {
+        // Revoga o ID antigo: requisição atrasada não pode reviver o login (RejectRevokedSession)
+        RejectRevokedSession::revoke($request->session()->getId());
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

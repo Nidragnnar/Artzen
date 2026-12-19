@@ -128,6 +128,34 @@ describe('login e logout', function () {
         $this->assertGuest('web');
     });
 
+    it('requisição atrasada que regrava a sessão antiga não revive o login', function () {
+        // Navegador: mesma origem (Sanctum usa a sessão) e cookie de sessão em toda requisição
+        $navegador = fn (string $id) => $this->withCredentials()
+            ->withHeader('Referer', 'http://localhost/')
+            ->withCookie(config('session.cookie'), $id);
+
+        $this->withCredentials()->withHeader('Referer', 'http://localhost/')
+            ->postJson('/api/v1/auth/login', ['email' => 'bia@exemplo.com', 'password' => 'senha-forte-1'])
+            ->assertOk();
+        $sessao = app('session.store');
+        $idAntigo = $sessao->getId();
+        $dadosAntigos = $sessao->all();
+        $this->app['auth']->forgetGuards();
+
+        $navegador($idAntigo)->postJson('/api/v1/auth/logout')->assertNoContent();
+
+        // Requisição que começou antes do logout e terminou depois: regrava os dados
+        // autenticados no ID antigo, e o navegador volta a mandar esse cookie
+        $sessao->setId($idAntigo);
+        foreach ($dadosAntigos as $chave => $valor) {
+            $sessao->put($chave, $valor);
+        }
+        $sessao->save();
+        $this->app['auth']->forgetGuards();
+
+        $navegador($idAntigo)->getJson('/api/v1/auth/me')->assertUnauthorized();
+    });
+
     it('exige autenticação para consultar a sessão', function () {
         $this->getJson('/api/v1/auth/me')
             ->assertUnauthorized()

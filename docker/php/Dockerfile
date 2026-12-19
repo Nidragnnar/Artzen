@@ -12,6 +12,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY php.ini /usr/local/etc/php/conf.d/zz-artzen.ini
+COPY fpm-pool.conf /usr/local/etc/php-fpm.d/zz-artzen.conf
 COPY entrypoint.sh /usr/local/bin/artzen-entrypoint
 RUN chmod +x /usr/local/bin/artzen-entrypoint
 

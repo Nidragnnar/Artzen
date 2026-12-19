@@ -86,6 +86,24 @@ class Commission extends Model
     }
 
     /**
+     * Pagamentos e despesas ligados à comissão.
+     *
+     * @return HasMany<Transaction, $this>
+     */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * @return HasMany<StoredFile, $this>
+     */
+    public function files(): HasMany
+    {
+        return $this->hasMany(StoredFile::class);
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     public function scopeActive(Builder $query): void

@@ -6,6 +6,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import ConfirmDialog from '@/components/shared/ConfirmDialog.vue'
 import PageHeader from '@/components/shared/PageHeader.vue'
+import PaginationBar from '@/components/shared/PaginationBar.vue'
 import QueryError from '@/components/shared/QueryError.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,6 +15,9 @@ import ActivityList from '@/features/activity/ActivityList.vue'
 import { useCommissionsQuery } from '@/features/commissions/api'
 import CommissionFormDialog from '@/features/commissions/CommissionFormDialog.vue'
 import CommissionListItem from '@/features/commissions/CommissionListItem.vue'
+import LinkedFiles from '@/features/files/LinkedFiles.vue'
+import { useTransactionsQuery } from '@/features/finance/api'
+import TransactionTable from '@/features/finance/TransactionTable.vue'
 import { useSessionStore } from '@/stores/session'
 import { ApiError } from '@/services/http'
 import { formatDate } from '@/utils/format'
@@ -34,6 +38,14 @@ const commissions = useCommissionsQuery(() => ({
   per_page: 50,
 }))
 const activity = useClientActivityQuery(() => props.id)
+// Pagamentos recebidos e a receber do cliente (despesas não entram)
+const paymentsPage = ref(1)
+const payments = useTransactionsQuery(() => ({
+  client_id: props.id,
+  type: 'income' as const,
+  page: paymentsPage.value,
+  per_page: 10,
+}))
 
 const notFound = computed(() => error.value instanceof ApiError && error.value.status === 404)
 
@@ -163,6 +175,24 @@ const details = computed(() => {
             </ul>
           </CardContent>
         </Card>
+
+        <Card class="lg:col-span-2" data-testid="client-payments">
+          <CardHeader>
+            <CardTitle>{{ t('finance.clientPayments') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Skeleton v-if="payments.isPending.value" class="h-12 w-full" />
+            <p v-else-if="!payments.data.value?.data.length" class="text-sm text-muted-foreground">
+              {{ t('finance.clientPaymentsEmpty') }}
+            </p>
+            <template v-else>
+              <TransactionTable :items="payments.data.value.data" />
+              <PaginationBar v-model="paymentsPage" :meta="payments.data.value.meta" />
+            </template>
+          </CardContent>
+        </Card>
+
+        <LinkedFiles :client-id="client.id" upload />
 
         <Card class="lg:col-span-3">
           <CardHeader>

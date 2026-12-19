@@ -34,7 +34,7 @@ class MoveTask
             $task->save();
 
             if ($from !== $column) {
-                $this->activity->log('task.moved', $task, ['from' => $from->value, 'to' => $column->value]);
+                $this->activity->log('task.moved', $task, ['title' => $task->title, 'from' => $from->value, 'to' => $column->value]);
             }
 
             return $task;

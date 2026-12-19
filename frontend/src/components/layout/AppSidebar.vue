@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { ClipboardList, KanbanSquare, LayoutDashboard, Settings, Users } from '@lucide/vue'
+import {
+  ClipboardList,
+  FolderOpen,
+  KanbanSquare,
+  LayoutDashboard,
+  Settings,
+  Users,
+  Wallet,
+} from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import {
@@ -29,6 +37,8 @@ const items = [
   { name: 'clients', label: 'nav.clients', icon: Users },
   { name: 'commissions', label: 'nav.commissions', icon: ClipboardList },
   { name: 'work-queue', label: 'nav.workQueue', icon: KanbanSquare },
+  { name: 'finance', label: 'nav.finance', icon: Wallet },
+  { name: 'files', label: 'nav.files', icon: FolderOpen },
   { name: 'settings', label: 'nav.settings', icon: Settings },
 ] as const
 

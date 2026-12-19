@@ -59,6 +59,18 @@ export const router = createRouter({
           meta: { title: 'nav.workQueue' },
         },
         {
+          path: 'finance',
+          name: 'finance',
+          component: () => import('@/features/finance/FinancePage.vue'),
+          meta: { title: 'nav.finance' },
+        },
+        {
+          path: 'files',
+          name: 'files',
+          component: () => import('@/features/files/FilesPage.vue'),
+          meta: { title: 'nav.files' },
+        },
+        {
           path: 'settings',
           name: 'settings',
           component: () => import('@/features/settings/SettingsPage.vue'),

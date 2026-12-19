@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\CommissionStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Commission;
 use App\Support\Workspace\CurrentWorkspace;
 use Illuminate\Http\Request;
@@ -44,12 +45,30 @@ class CommissionResource extends JsonResource
             'references' => $this->references,
             'is_overdue' => $this->isOverdue($today),
             'progress_percent' => $this->when(array_key_exists('progress_percent', $this->getAttributes()), fn () => $this->getAttribute('progress_percent') === null ? null : (int) $this->getAttribute('progress_percent')),
+            'payment' => $this->when(array_key_exists('paid_amount', $this->getAttributes()), fn () => $this->payment()),
             'tasks_count' => $this->whenCounted('tasks'),
             'tasks_done_count' => $this->whenCounted('tasks_done'),
             'status_changed_at' => $this->status_changed_at?->toIso8601ZuluString(),
             'archived_at' => $this->archived_at?->toIso8601ZuluString(),
             'created_at' => $this->created_at?->toIso8601ZuluString(),
             'updated_at' => $this->updated_at?->toIso8601ZuluString(),
+        ];
+    }
+
+    /**
+     * Recebido, a receber registrado, quanto falta e situação. Pagamento não mexe no status de trabalho.
+     *
+     * @return array{paid: int, pending: int, remaining: int, status: ?string}
+     */
+    private function payment(): array
+    {
+        $paid = (int) $this->getAttribute('paid_amount');
+
+        return [
+            'paid' => $paid,
+            'pending' => (int) $this->getAttribute('pending_amount'),
+            'remaining' => max($this->price_amount - $paid, 0),
+            'status' => PaymentStatus::for($this->price_amount, $paid)?->value,
         ];
     }
 }

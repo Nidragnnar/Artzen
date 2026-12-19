@@ -50,6 +50,8 @@ import {
 } from './api'
 import CommissionFormDialog from './CommissionFormDialog.vue'
 import CommissionUpdates from './CommissionUpdates.vue'
+import CommissionPayments from '@/features/finance/CommissionPayments.vue'
+import LinkedFiles from '@/features/files/LinkedFiles.vue'
 import StatusBadge from './StatusBadge.vue'
 
 const props = defineProps<{ id: string }>()
@@ -233,8 +235,8 @@ const details = computed(() => {
         <span v-else class="text-muted-foreground">{{ commission.client?.name }}</span>
       </div>
 
-      <div class="grid gap-4 lg:grid-cols-3">
-        <div class="grid content-start gap-4 lg:col-span-2">
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
+        <div class="grid min-w-0 content-start gap-4 lg:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>{{ t('commissions.details') }}</CardTitle>
@@ -284,9 +286,6 @@ const details = computed(() => {
                   {{ t('commissions.referencesEmpty') }}
                 </p>
               </div>
-              <p class="rounded-md bg-secondary px-3 py-2 text-xs text-muted-foreground">
-                {{ t('commissions.paymentNote') }}
-              </p>
             </CardContent>
           </Card>
 
@@ -300,7 +299,9 @@ const details = computed(() => {
           </Card>
         </div>
 
-        <div class="grid content-start gap-4">
+        <div class="grid min-w-0 content-start gap-4">
+          <CommissionPayments :commission="commission" />
+          <LinkedFiles :commission-id="commission.id" upload />
           <Card>
             <CardHeader class="flex flex-row items-center justify-between gap-2">
               <CardTitle>{{ t('commissions.tasks') }}</CardTitle>

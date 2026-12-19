@@ -77,11 +77,12 @@
   --border: #e2e5ec;
   --input: #d6dae3;
   --ring: #8b5cf6;
-  --chart-1: #8b5cf6;
-  --chart-2: #22c55e;
-  --chart-3: #f59e0b;
-  --chart-4: #38bdf8;
-  --chart-5: #ef4444;
+  /* Séries de gráfico: paleta validada para daltonismo (ADR 0009); verde/vermelho ficam para status */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
   --sidebar: #ffffff;
   --sidebar-foreground: #111318;
   --sidebar-primary: #7c3aed;
@@ -117,11 +118,11 @@
   --border: rgb(255 255 255 / 8%);
   --input: rgb(255 255 255 / 12%);
   --ring: #8b5cf6;
-  --chart-1: #8b5cf6;
-  --chart-2: #22c55e;
-  --chart-3: #f59e0b;
-  --chart-4: #38bdf8;
-  --chart-5: #ef4444;
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
   --sidebar: #191c24;
   --sidebar-foreground: #f3f4f6;
   --sidebar-primary: #7c3aed;

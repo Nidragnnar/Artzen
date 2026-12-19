@@ -18,7 +18,7 @@ class UpdateTask
         return DB::transaction(function () use ($task, $data) {
             $task->update($data);
             if ($task->wasChanged()) {
-                $this->activity->log('task.updated', $task, ['changes' => $this->activity->changes($task)]);
+                $this->activity->log('task.updated', $task, ['title' => $task->title, 'changes' => $this->activity->changes($task)]);
             }
 
             return $task;

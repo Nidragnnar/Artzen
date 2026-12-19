@@ -11,6 +11,8 @@ use App\Actions\Commissions\UpdateCommission;
 use App\Enums\CommissionStatus;
 use App\Enums\Priority;
 use App\Enums\TaskColumn;
+use App\Enums\TransactionStatus;
+use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Commissions\ChangeStatusRequest;
 use App\Http\Requests\Commissions\CommissionRequest;
@@ -204,6 +206,9 @@ class CommissionController extends Controller
         return $query
             ->with('client')
             ->withCount(['tasks', 'tasks as tasks_done_count' => fn (Builder $q) => $q->where('column', TaskColumn::Done)])
+            // Situação de pagamento calculada das receitas ligadas (ADR 0009)
+            ->withSum(['transactions as paid_amount' => fn (Builder $q) => $q->where('type', TransactionType::Income)->where('status', TransactionStatus::Paid)], 'amount')
+            ->withSum(['transactions as pending_amount' => fn (Builder $q) => $q->where('type', TransactionType::Income)->where('status', TransactionStatus::Pending)], 'amount')
             ->addSelect(['progress_percent' => CommissionUpdate::query()
                 ->select('progress_percent')
                 ->whereColumn('commission_id', 'commissions.id')

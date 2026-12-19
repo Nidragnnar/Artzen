@@ -30,6 +30,9 @@ if [ "${ARTZEN_SETUP:-0}" = "1" ]; then
     php artisan migrate --force
     php artisan artzen:storage-setup
 
+    # O php-fpm roda como www-data: sem isso, erros não chegam ao log (comandos do setup rodam como root)
+    chown -R www-data:www-data storage bootstrap/cache
+
     touch /tmp/artzen-ready
     echo "[setup] pronto"
 else

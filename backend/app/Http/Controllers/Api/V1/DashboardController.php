@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\CommissionStatus;
 use App\Enums\TaskColumn;
+use App\Enums\TransactionStatus;
+use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ActivityLogResource;
 use App\Http\Resources\ClientResource;
@@ -12,18 +14,23 @@ use App\Models\ActivityLog;
 use App\Models\Client;
 use App\Models\Commission;
 use App\Models\Task;
+use App\Models\Transaction;
+use App\Services\Finance\FinanceReport;
 use App\Support\Workspace\CurrentWorkspace;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 
 /**
  * Indicadores da Visão geral, sempre calculados do banco (nada fictício).
- * Indicadores financeiros entram na Fase 3, junto com as transações.
+ * Totais em dinheiro ficam separados por moeda (sem conversão).
  */
 class DashboardController extends Controller
 {
-    public function __invoke(CurrentWorkspace $current): JsonResponse
+    public function __invoke(CurrentWorkspace $current, FinanceReport $finance): JsonResponse
     {
         $today = $current->today();
+        $timezone = $current->workspace()->timezone;
+        $monthStart = CarbonImmutable::parse($today)->startOfMonth();
         $inTwoWeeks = now($current->workspace()->timezone)->addDays(14)->toDateString();
         $notArchived = fn () => Commission::query()->whereNull('archived_at');
 
@@ -55,7 +62,61 @@ class DashboardController extends Controller
                 ->mapWithKeys(fn (CommissionStatus $s) => [$s->value => (int) ($byStatus[$s->value] ?? 0)]),
             'upcoming_deadlines' => CommissionResource::collection($upcoming),
             'recent_clients' => ClientResource::collection(Client::query()->latest()->orderByDesc('id')->limit(5)->get()),
+            // Financeiro do mês corrente e quanto falta receber das comissões
+            'finance_month' => (object) $finance->summary($monthStart->toDateString(), $monthStart->endOfMonth()->toDateString()),
+            'receivable' => (object) $finance->receivable(),
+            'monthly' => $this->monthly($monthStart->subMonths(5), $timezone),
             'recent_activity' => ActivityLogResource::collection(ActivityLog::query()->with('actor')->latest()->orderByDesc('id')->limit(10)->get()),
         ]]);
+    }
+
+    /**
+     * Últimos 6 meses: receita recebida por moeda, comissões criadas e tarefas concluídas.
+     *
+     * @return list<array{month: string, income: array<string, int>, commissions_created: int, tasks_done: int}>
+     */
+    private function monthly(CarbonImmutable $from, string $timezone): array
+    {
+        $months = [];
+        for ($i = 0; $i < 6; $i++) {
+            $key = $from->addMonths($i)->format('Y-m');
+            $months[$key] = ['month' => $key, 'income' => [], 'commissions_created' => 0, 'tasks_done' => 0];
+        }
+        $start = $from->toDateString();
+
+        $income = Transaction::query()->toBase()
+            ->selectRaw("to_char(occurred_on, 'YYYY-MM') as month, currency, sum(amount) as total")
+            ->where('type', TransactionType::Income->value)
+            ->where('status', TransactionStatus::Paid->value)
+            ->where('occurred_on', '>=', $start)
+            ->groupByRaw('1, currency')
+            ->get();
+        foreach ($income as $row) {
+            if (isset($months[$row->month])) {
+                $months[$row->month]['income'][$row->currency] = (int) $row->total;
+            }
+        }
+
+        // Datas de criação/conclusão convertidas para o fuso do workspace antes de agrupar
+        $created = Commission::query()->toBase()
+            ->selectRaw("to_char(created_at at time zone 'UTC' at time zone ?, 'YYYY-MM') as month, count(*) as total", [$timezone])
+            ->whereNull('deleted_at')
+            ->where('created_at', '>=', $from->subDay())
+            ->groupByRaw('1')
+            ->pluck('total', 'month');
+        $done = Task::query()->toBase()
+            ->selectRaw("to_char(completed_at at time zone 'UTC' at time zone ?, 'YYYY-MM') as month, count(*) as total", [$timezone])
+            ->whereNull('deleted_at')
+            ->whereNotNull('completed_at')
+            ->where('completed_at', '>=', $from->subDay())
+            ->groupByRaw('1')
+            ->pluck('total', 'month');
+
+        foreach ($months as $key => $month) {
+            $months[$key]['commissions_created'] = (int) ($created[$key] ?? 0);
+            $months[$key]['tasks_done'] = (int) ($done[$key] ?? 0);
+        }
+
+        return array_values($months);
     }
 }
