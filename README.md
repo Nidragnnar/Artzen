@@ -2,7 +2,7 @@
 
 Plataforma para artistas digitais gerenciarem clientes, comissões, prazos, finanças, arquivos e portfólio.
 
-> Fase atual: **0 — Fundação**. Veja [docs/00-arquitetura-e-plano-fase-0.md](docs/00-arquitetura-e-plano-fase-0.md) e as decisões em [docs/adr/](docs/adr/).
+> Fase atual: **1 — Identidade e autenticação** (concluída). Veja [docs/00-arquitetura-e-plano-fase-0.md](docs/00-arquitetura-e-plano-fase-0.md), as decisões em [docs/adr/](docs/adr/) e os relatórios em [docs/relatorios/](docs/relatorios/).
 
 ## Estrutura
 
@@ -24,7 +24,7 @@ docker compose up -d --build
 
 A primeira subida instala as dependências, cria o `.env` do backend, roda as migrations e cria o bucket de arquivos. Pode levar alguns minutos.
 
-Depois abra **http://localhost:8080**: a tela de status mostra o banco, o Redis e o armazenamento respondendo.
+Depois abra **http://localhost:8080** e crie uma conta. A tela de status fica em http://localhost:8080/status e mostra o banco, o Redis e o armazenamento respondendo.
 
 | Serviço | Endereço |
 |---|---|

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Database, HardDrive, Moon, RefreshCw, Sun, Zap } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { Database, HardDrive, Moon, RefreshCw, Sun, Zap } from '@lucide/vue'
+import AppLogo from '@/components/shared/AppLogo.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,7 +11,8 @@ import { usePreferencesStore } from '@/stores/preferences'
 import type { ServiceCheck } from '@/types/api'
 import { useHealthQuery } from './api'
 
-// Tela da Fase 0: mostra o estado real dos serviços, vindo de GET /api/v1/health
+// Estado real dos serviços, vindo de GET /api/v1/health (página pública)
+const { t } = useI18n()
 const preferences = usePreferencesStore()
 const { data, error, isPending, isFetching, refetch } = useHealthQuery()
 
@@ -19,13 +22,13 @@ const services = computed(() => {
   return [
     {
       key: 'database',
-      label: 'Banco de dados',
+      label: t('status.database'),
       detail: 'PostgreSQL',
       icon: Database,
       check: s.database,
     },
-    { key: 'redis', label: 'Cache e filas', detail: 'Redis', icon: Zap, check: s.redis },
-    { key: 'storage', label: 'Armazenamento', detail: 'S3', icon: HardDrive, check: s.storage },
+    { key: 'redis', label: t('status.redis'), detail: 'Redis', icon: Zap, check: s.redis },
+    { key: 'storage', label: t('status.storage'), detail: 'S3', icon: HardDrive, check: s.storage },
   ]
 })
 
@@ -42,16 +45,14 @@ function latency(check: ServiceCheck) {
   <main class="mx-auto flex min-h-svh max-w-2xl flex-col justify-center gap-6 px-4 py-10">
     <header class="flex items-start justify-between gap-4">
       <div>
-        <p class="text-sm font-medium text-primary">ArtistHub</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight">Status do sistema</h1>
-        <p class="mt-1 text-sm text-muted-foreground">
-          Verificação dos serviços da fundação. Dados reais da API.
-        </p>
+        <AppLogo class="text-sm" />
+        <h1 class="mt-3 text-2xl font-semibold tracking-tight">{{ t('status.title') }}</h1>
+        <p class="mt-1 text-sm text-muted-foreground">{{ t('status.subtitle') }}</p>
       </div>
       <Button
         variant="outline"
         size="icon"
-        :aria-label="preferences.theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'"
+        :aria-label="preferences.theme === 'dark' ? t('status.useLight') : t('status.useDark')"
         @click="preferences.toggleTheme()"
       >
         <Sun v-if="preferences.theme === 'dark'" />
@@ -62,15 +63,15 @@ function latency(check: ServiceCheck) {
     <Card>
       <CardHeader class="flex flex-row items-center justify-between gap-4">
         <div>
-          <CardTitle>Serviços</CardTitle>
+          <CardTitle>{{ t('status.services') }}</CardTitle>
           <CardDescription v-if="data">
-            {{ data.app.name }} {{ data.app.version }} · {{ data.app.environment }} · verificado às
-            {{ checkedAt }}
+            {{ data.app.name }} {{ data.app.version }} · {{ data.app.environment }} ·
+            {{ t('status.checkedAt', { time: checkedAt }) }}
           </CardDescription>
         </div>
         <Button variant="secondary" size="sm" :disabled="isFetching" @click="refetch()">
           <RefreshCw :class="{ 'animate-spin': isFetching }" />
-          Verificar
+          {{ t('status.check') }}
         </Button>
       </CardHeader>
 
@@ -93,7 +94,7 @@ function latency(check: ServiceCheck) {
           role="alert"
           class="rounded-lg border border-destructive/40 bg-destructive/10 p-4"
         >
-          <p class="font-medium text-destructive">Não foi possível consultar a API.</p>
+          <p class="font-medium text-destructive">{{ t('status.apiError') }}</p>
           <p class="mt-1 text-sm text-muted-foreground">{{ error.message }}</p>
         </div>
 
@@ -114,11 +115,11 @@ function latency(check: ServiceCheck) {
               class="bg-success/15 text-success"
               :data-testid="`status-${service.key}`"
             >
-              Operando
+              {{ t('status.operating') }}
             </Badge>
-            <Badge v-else variant="destructive" :data-testid="`status-${service.key}`"
-              >Falhou</Badge
-            >
+            <Badge v-else variant="destructive" :data-testid="`status-${service.key}`">
+              {{ t('status.failed') }}
+            </Badge>
           </li>
         </ul>
       </CardContent>

@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios'
+import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import type { ApiErrorBody } from '@/types/api'
 
 // Erro normalizado: toda falha da API chega às telas neste formato
@@ -37,7 +37,49 @@ export const http = axios.create({
   timeout: 15000,
 })
 
+// Busca o cookie XSRF-TOKEN antes de login/cadastro
+export async function ensureCsrfCookie() {
+  await axios.get('/sanctum/csrf-cookie', { withCredentials: true })
+}
+
+// Ganchos definidos pela sessão (evita dependência circular com o store)
+let workspaceIdResolver: () => string | null = () => null
+let unauthorizedHandler: (error: ApiError) => void = () => {}
+
+export function setWorkspaceIdResolver(resolver: () => string | null) {
+  workspaceIdResolver = resolver
+}
+
+export function setUnauthorizedHandler(handler: (error: ApiError) => void) {
+  unauthorizedHandler = handler
+}
+
+// Workspace ativo vai no cabeçalho; o backend confere se o usuário é membro
+http.interceptors.request.use((config) => {
+  const workspaceId = workspaceIdResolver()
+  if (workspaceId) config.headers.set('X-Workspace-Id', workspaceId)
+  return config
+})
+
+type RetriableConfig = InternalAxiosRequestConfig & { _csrfRetried?: boolean }
+
 http.interceptors.response.use(
   (response) => response,
-  (error: unknown) => Promise.reject(toApiError(error)),
+  async (error: unknown) => {
+    const apiError = toApiError(error)
+
+    // CSRF expirado (419): renova o cookie e repete a requisição uma vez
+    if (apiError.status === 419 && error instanceof AxiosError && error.config) {
+      const config = error.config as RetriableConfig
+      if (!config._csrfRetried) {
+        config._csrfRetried = true
+        await ensureCsrfCookie()
+        return http.request(config)
+      }
+    }
+
+    if (apiError.status === 401) unauthorizedHandler(apiError)
+
+    return Promise.reject(apiError)
+  },
 )

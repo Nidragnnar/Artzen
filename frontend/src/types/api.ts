@@ -7,6 +7,11 @@ export interface ApiErrorBody {
   errors?: Record<string, string[]>
 }
 
+export interface ApiResponse<T> {
+  data: T
+}
+
+// Health
 export type ServiceStatus = 'ok' | 'error'
 
 export interface ServiceCheck {
@@ -25,6 +30,30 @@ export interface HealthReport {
   }
 }
 
-export interface ApiResponse<T> {
-  data: T
+// Usuários e workspaces
+export type Currency = 'BRL' | 'USD'
+export type WorkspaceRole = 'owner' | 'admin' | 'member'
+
+export interface User {
+  id: string
+  name: string
+  email: string
+  created_at: string
+}
+
+export interface Workspace {
+  id: string
+  name: string
+  slug: string
+  default_currency: Currency
+  timezone: string
+  role?: WorkspaceRole
+  members_count?: number
+  plan: { code: string; name: string }
+  created_at: string
+}
+
+export interface SessionPayload {
+  user: User
+  workspaces: Workspace[]
 }

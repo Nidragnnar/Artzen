@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Workspace\CurrentWorkspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -9,12 +10,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Um workspace ativo por requisição (ou job)
+        $this->app->scoped(CurrentWorkspace::class);
     }
 
     public function boot(): void
@@ -25,6 +28,11 @@ class AppServiceProvider extends ServiceProvider
 
         Date::use(CarbonImmutable::class);
 
+        // Senha: mínimo 8, com letras e números; em produção, recusa senhas vazadas
+        Password::defaults(fn () => $this->app->isProduction()
+            ? Password::min(8)->letters()->numbers()->uncompromised()
+            : Password::min(8)->letters()->numbers());
+
         $this->configureRateLimiting();
     }
 
@@ -34,5 +42,7 @@ class AppServiceProvider extends ServiceProvider
             ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
 
         RateLimiter::for('health', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
+        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(config('auth.register_per_minute'))->by($request->ip()));
     }
 }

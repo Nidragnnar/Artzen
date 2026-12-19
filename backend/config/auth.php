@@ -114,4 +114,7 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    // Cadastros por minuto por IP (proteção contra criação em massa de contas)
+    'register_per_minute' => (int) env('AUTH_REGISTER_PER_MINUTE', 5),
+
 ];

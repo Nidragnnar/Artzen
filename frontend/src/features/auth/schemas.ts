@@ -1,0 +1,39 @@
+import { z } from 'zod'
+import { i18n } from '@/i18n'
+
+const t = i18n.global.t
+
+// Regras espelham o backend (RegisterRequest / LoginRequest)
+export function loginSchema() {
+  return z.object({
+    email: z.string().trim().min(1, t('validation.required')).email(t('validation.email')),
+    password: z.string().min(1, t('validation.required')),
+    remember: z.boolean(),
+  })
+}
+
+export function registerSchema() {
+  return z
+    .object({
+      name: z
+        .string()
+        .trim()
+        .min(1, t('validation.required'))
+        .max(120, t('validation.max', { max: 120 })),
+      email: z.string().trim().min(1, t('validation.required')).email(t('validation.email')),
+      password: z
+        .string()
+        .min(8, t('validation.min', { min: 8 }))
+        .regex(/\p{L}/u, t('validation.passwordStrength'))
+        .regex(/\d/, t('validation.passwordStrength')),
+      password_confirmation: z.string().min(1, t('validation.required')),
+      workspace_name: z
+        .string()
+        .trim()
+        .max(120, t('validation.max', { max: 120 })),
+    })
+    .refine((data) => data.password === data.password_confirmation, {
+      path: ['password_confirmation'],
+      message: t('validation.passwordMatch'),
+    })
+}

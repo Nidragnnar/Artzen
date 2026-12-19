@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { i18n } from '@/i18n'
 import type { HealthReport } from '@/types/api'
 import SystemStatusPage from './SystemStatusPage.vue'
 import { ApiError, http } from '@/services/http'
@@ -20,7 +21,7 @@ const report: HealthReport = {
 function mountPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return mount(SystemStatusPage, {
-    global: { plugins: [createPinia(), [VueQueryPlugin, { queryClient }]] },
+    global: { plugins: [createPinia(), i18n, [VueQueryPlugin, { queryClient }]] },
   })
 }
 

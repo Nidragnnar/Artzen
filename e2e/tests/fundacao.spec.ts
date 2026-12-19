@@ -20,7 +20,7 @@ test('API devolve erro em JSON padronizado para rota inexistente', async ({ requ
 })
 
 test('tela de status mostra os serviços vindos da API', async ({ page }, testInfo) => {
-  await page.goto('/')
+  await page.goto('/status')
   await expect(page).toHaveTitle(/ArtistHub/)
   await expect(page.getByRole('heading', { name: 'Status do sistema' })).toBeVisible()
 

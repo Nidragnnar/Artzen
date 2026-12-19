@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ResolveWorkspace;
 use App\Support\Api\ApiExceptionRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // SPA na mesma origem: cookie de sessão + CSRF do Sanctum (ADR 0005)
         $middleware->statefulApi();
         $middleware->throttleApi('api');
+
+        $middleware->alias([
+            'workspace' => ResolveWorkspace::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Toda resposta de erro da API sai no formato padrão { message, code, errors? }

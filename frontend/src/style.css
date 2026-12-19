@@ -35,6 +35,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
+  --color-brand: var(--brand);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -59,8 +61,10 @@
   --card-foreground: #111318;
   --popover: #ffffff;
   --popover-foreground: #111318;
+  --brand: #8b5cf6;
   --primary: #7c3aed;
   --primary-foreground: #ffffff;
+  --primary-text: #6d28d9;
   --secondary: #eceef4;
   --secondary-foreground: #111318;
   --muted: #eceef4;
@@ -96,8 +100,11 @@
   --card-foreground: #f3f4f6;
   --popover: #191c24;
   --popover-foreground: #f3f4f6;
-  --primary: #8b5cf6;
+  --brand: #8b5cf6;
+  /* #8B5CF6 com texto branco fica em 4,2:1; botões usam #7C3AED (5,7:1) */
+  --primary: #7c3aed;
   --primary-foreground: #ffffff;
+  --primary-text: #a78bfa;
   --secondary: #222633;
   --secondary-foreground: #f3f4f6;
   --muted: #222633;
@@ -117,7 +124,7 @@
   --chart-5: #ef4444;
   --sidebar: #191c24;
   --sidebar-foreground: #f3f4f6;
-  --sidebar-primary: #8b5cf6;
+  --sidebar-primary: #7c3aed;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #222633;
   --sidebar-accent-foreground: #f3f4f6;
