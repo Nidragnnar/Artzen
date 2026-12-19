@@ -32,6 +32,7 @@ class StoredFileResource extends JsonResource
             'is_image' => $this->isImage(),
             'commission_id' => $this->commission_id,
             'client_id' => $this->client_id,
+            'client_visible' => $this->client_visible,
             'commission' => $this->whenLoaded('commission', fn () => $this->commission === null ? null : ['id' => $this->commission->id, 'title' => $this->commission->title]),
             'client' => $this->whenLoaded('client', fn () => $this->client === null ? null : ['id' => $this->client->id, 'name' => $this->client->name]),
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->pluck('name')->all()),

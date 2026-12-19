@@ -19,6 +19,7 @@ export interface FileUpdate {
   original_name?: string
   commission_id?: string | null
   client_id?: string | null
+  client_visible?: boolean
   tags?: string[]
 }
 

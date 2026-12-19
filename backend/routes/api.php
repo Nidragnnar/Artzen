@@ -8,6 +8,9 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\PortalController;
+use App\Http\Controllers\Api\V1\PortfolioController;
+use App\Http\Controllers\Api\V1\ShareLinkController;
 use App\Http\Controllers\Api\V1\SubtaskController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\TransactionController;
@@ -31,6 +34,12 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/me', [AuthController::class, 'me'])->name('me');
     });
+});
+
+// Portal do cliente: sem login, o token do link é a credencial
+Route::prefix('portal/{token}')->name('portal.')->where(['token' => '[A-Za-z0-9]{48}'])->middleware('throttle:portal')->group(function () {
+    Route::get('/', [PortalController::class, 'show'])->name('show');
+    Route::get('/files/{file}', [PortalController::class, 'file'])->whereUuid('file')->name('file');
 });
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -65,7 +74,11 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/activity', [CommissionController::class, 'activity'])->name('activity');
             Route::get('/updates', [CommissionUpdateController::class, 'index'])->name('updates.index');
             Route::post('/updates', [CommissionUpdateController::class, 'store'])->name('updates.store');
+            Route::patch('/updates/{update}', [CommissionUpdateController::class, 'update'])->name('updates.update');
             Route::delete('/updates/{update}', [CommissionUpdateController::class, 'destroy'])->name('updates.destroy');
+            Route::get('/share-links', [ShareLinkController::class, 'index'])->name('share-links.index');
+            Route::post('/share-links', [ShareLinkController::class, 'store'])->name('share-links.store');
+            Route::delete('/share-links/{shareLink}', [ShareLinkController::class, 'destroy'])->name('share-links.destroy');
         });
 
         // Work Queue
@@ -85,5 +98,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/files/tags', [FileController::class, 'tags'])->name('files.tags');
         Route::apiResource('files', FileController::class)->except('update');
         Route::patch('/files/{file}', [FileController::class, 'update'])->name('files.update');
+
+        // Portfólio
+        Route::get('/portfolio', [PortfolioController::class, 'show'])->name('portfolio.show');
+        Route::put('/portfolio', [PortfolioController::class, 'save'])->name('portfolio.save');
+        Route::get('/portfolio/items', [PortfolioController::class, 'items'])->name('portfolio.items.index');
+        Route::post('/portfolio/items', [PortfolioController::class, 'storeItem'])->name('portfolio.items.store');
+        Route::post('/portfolio/items/reorder', [PortfolioController::class, 'reorder'])->name('portfolio.items.reorder');
+        Route::get('/portfolio/items/{item}', [PortfolioController::class, 'showItem'])->name('portfolio.items.show');
+        Route::patch('/portfolio/items/{item}', [PortfolioController::class, 'updateItem'])->name('portfolio.items.update');
+        Route::delete('/portfolio/items/{item}', [PortfolioController::class, 'destroyItem'])->name('portfolio.items.destroy');
     });
 });

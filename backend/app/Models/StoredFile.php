@@ -27,8 +27,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $size_bytes
  * @property ?int $width
  * @property ?int $height
+ * @property bool $client_visible
  */
-#[Fillable(['original_name', 'commission_id', 'client_id'])]
+#[Fillable(['original_name', 'commission_id', 'client_id', 'client_visible'])]
 class StoredFile extends Model
 {
     /** @use HasFactory<StoredFileFactory> */
@@ -45,6 +46,7 @@ class StoredFile extends Model
             'size_bytes' => 'integer',
             'width' => 'integer',
             'height' => 'integer',
+            'client_visible' => 'boolean',
         ];
     }
 

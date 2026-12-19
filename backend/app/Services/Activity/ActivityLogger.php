@@ -5,6 +5,7 @@ namespace App\Services\Activity;
 use App\Models\ActivityLog;
 use App\Models\Client;
 use App\Models\Commission;
+use App\Models\PortfolioProfile;
 use App\Models\StoredFile;
 use App\Models\Task;
 use App\Models\Transaction;
@@ -23,6 +24,7 @@ class ActivityLogger
         Task::class => 'task',
         Transaction::class => 'transaction',
         StoredFile::class => 'file',
+        PortfolioProfile::class => 'portfolio',
     ];
 
     private const TEXT_FIELDS = ['notes', 'internal_notes', 'description', 'references'];

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Progress } from '@/components/ui/progress'
 import { ApiError } from '@/services/http'
+import type { StoredFile } from '@/types/api'
 import { useUploadFileMutation } from './api'
 
 // Área de arrastar e soltar (ou clicar) que envia um arquivo por vez, com progresso
@@ -15,6 +16,8 @@ const props = defineProps<{
   extensions?: string[]
   compact?: boolean
 }>()
+// Avisa cada arquivo enviado (o seletor do portfólio já marca a imagem nova)
+const emit = defineEmits<{ uploaded: [file: StoredFile] }>()
 const { t } = useI18n()
 const upload = useUploadFileMutation()
 const input = ref<HTMLInputElement | null>(null)
@@ -30,11 +33,12 @@ async function send(files: FileList | File[]) {
     }
     current.value = { name: file.name, percent: 0 }
     try {
-      await upload.mutateAsync({
+      const stored = await upload.mutateAsync({
         file,
         data: { commission_id: props.commissionId, client_id: props.clientId },
         onProgress: (percent) => current.value && (current.value.percent = percent),
       })
+      emit('uploaded', stored)
       sent++
     } catch (e) {
       const error =

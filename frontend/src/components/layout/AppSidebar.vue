@@ -2,6 +2,7 @@
 import {
   ClipboardList,
   FolderOpen,
+  Images,
   KanbanSquare,
   LayoutDashboard,
   Settings,
@@ -38,6 +39,7 @@ const items = [
   { name: 'commissions', label: 'nav.commissions', icon: ClipboardList },
   { name: 'work-queue', label: 'nav.workQueue', icon: KanbanSquare },
   { name: 'finance', label: 'nav.finance', icon: Wallet },
+  { name: 'portfolio', label: 'nav.portfolio', icon: Images },
   { name: 'files', label: 'nav.files', icon: FolderOpen },
   { name: 'settings', label: 'nav.settings', icon: Settings },
 ] as const

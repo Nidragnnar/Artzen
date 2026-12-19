@@ -38,6 +38,7 @@ export interface CommissionInput {
   due_date: string | null
   priority: Priority
   internal_notes: string | null
+  delivery_info: string | null
   references: CommissionReference[]
   status?: CommissionStatus
 }
@@ -150,15 +151,18 @@ export function useAddUpdateMutation() {
       id,
       body,
       progress_percent,
+      visible_to_client = false,
     }: {
       id: string
       body: string | null
       progress_percent: number | null
+      visible_to_client?: boolean
     }) =>
       (
         await http.post<ApiResponse<CommissionUpdate>>(`/commissions/${id}/updates`, {
           body,
           progress_percent,
+          visible_to_client,
         })
       ).data.data,
     onSuccess: invalidate,
@@ -172,5 +176,20 @@ export function useDeleteUpdateMutation() {
       await http.delete(`/commissions/${id}/updates/${updateId}`)
     },
     onSuccess: invalidate,
+  })
+}
+
+// Mostra ou esconde a atualização no portal do cliente
+export function useUpdateVisibilityMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (vars: { id: string; updateId: string; visible: boolean }) =>
+      (
+        await http.patch<ApiResponse<CommissionUpdate>>(
+          `/commissions/${vars.id}/updates/${vars.updateId}`,
+          { visible_to_client: vars.visible },
+        )
+      ).data.data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['commissions'] }),
   })
 }

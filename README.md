@@ -2,7 +2,7 @@
 
 Plataforma para artistas digitais gerenciarem clientes, comissões, prazos, finanças, arquivos e portfólio.
 
-> Fase atual: **3 — Financeiro e arquivos** (concluída: receitas, despesas, pagamentos e biblioteca de arquivos). Veja [docs/00-arquitetura-e-plano-fase-0.md](docs/00-arquitetura-e-plano-fase-0.md), as decisões em [docs/adr/](docs/adr/) e os relatórios em [docs/relatorios/](docs/relatorios/).
+> Fase atual: **4 — Portfólio e portal do cliente** (concluída: página pública em /@nome, links de acompanhamento, atualizações e arquivos liberados ao cliente). Veja [docs/00-arquitetura-e-plano-fase-0.md](docs/00-arquitetura-e-plano-fase-0.md), as decisões em [docs/adr/](docs/adr/) e os relatórios em [docs/relatorios/](docs/relatorios/).
 
 ## Estrutura
 

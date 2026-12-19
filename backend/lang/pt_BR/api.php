@@ -7,6 +7,7 @@ return [
         'unauthenticated' => 'Você precisa entrar na sua conta.',
         'forbidden' => 'Você não tem permissão para esta ação.',
         'not_found' => 'Recurso não encontrado.',
+        'gone' => 'Este link não está mais ativo.',
         'method_not_allowed' => 'Método não permitido para este endereço.',
         'csrf_token_mismatch' => 'Sua sessão expirou. Recarregue a página.',
         'too_many_requests' => 'Muitas tentativas. Aguarde um pouco e tente de novo.',

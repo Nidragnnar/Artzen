@@ -52,6 +52,7 @@ import CommissionFormDialog from './CommissionFormDialog.vue'
 import CommissionUpdates from './CommissionUpdates.vue'
 import CommissionPayments from '@/features/finance/CommissionPayments.vue'
 import LinkedFiles from '@/features/files/LinkedFiles.vue'
+import ShareLinksCard from '@/features/portal/ShareLinksCard.vue'
 import StatusBadge from './StatusBadge.vue'
 
 const props = defineProps<{ id: string }>()
@@ -286,6 +287,12 @@ const details = computed(() => {
                   {{ t('commissions.referencesEmpty') }}
                 </p>
               </div>
+              <div v-if="commission.delivery_info">
+                <p class="mb-1 text-sm text-muted-foreground">
+                  {{ t('commissions.fields.deliveryInfo') }}
+                </p>
+                <p class="text-sm whitespace-pre-line">{{ commission.delivery_info }}</p>
+              </div>
             </CardContent>
           </Card>
 
@@ -302,6 +309,7 @@ const details = computed(() => {
         <div class="grid min-w-0 content-start gap-4">
           <CommissionPayments :commission="commission" />
           <LinkedFiles :commission-id="commission.id" upload />
+          <ShareLinksCard :commission-id="commission.id" :time-zone="timeZone" />
           <Card>
             <CardHeader class="flex flex-row items-center justify-between gap-2">
               <CardTitle>{{ t('commissions.tasks') }}</CardTitle>

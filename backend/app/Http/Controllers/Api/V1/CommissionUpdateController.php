@@ -10,6 +10,7 @@ use App\Http\Resources\CommissionUpdateResource;
 use App\Models\Commission;
 use App\Models\CommissionUpdate;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -44,6 +45,19 @@ class CommissionUpdateController extends Controller
         $update = $add->handle($commission, $data);
 
         return (new CommissionUpdateResource($update->load('author')))->response()->setStatusCode(201);
+    }
+
+    /**
+     * Mostra ou esconde a atualização no portal do cliente.
+     */
+    public function update(Request $request, Commission $commission, CommissionUpdate $update): CommissionUpdateResource
+    {
+        Gate::authorize('update', $commission);
+
+        $data = $request->validate(['visible_to_client' => ['required', 'boolean']]);
+        $update->forceFill($data)->save();
+
+        return new CommissionUpdateResource($update->load('author'));
     }
 
     /**

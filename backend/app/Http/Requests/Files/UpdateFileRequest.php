@@ -21,6 +21,7 @@ class UpdateFileRequest extends FormRequest
             'original_name' => ['sometimes', 'string', 'max:200', 'not_regex:/[\\\\\/\x00-\x1F]/'],
             'commission_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('commissions', 'id')->where('workspace_id', $workspaceId)->whereNull('deleted_at')],
             'client_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('clients', 'id')->where('workspace_id', $workspaceId)->whereNull('deleted_at')],
+            'client_visible' => ['sometimes', 'boolean'],
             'tags' => ['sometimes', 'array', 'max:10'],
             'tags.*' => ['string', 'max:40'],
         ];

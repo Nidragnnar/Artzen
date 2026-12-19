@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMediaQuery } from '@vueuse/core'
 import { watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterView, useRoute, useRouter } from 'vue-router'
@@ -12,6 +13,8 @@ const preferences = usePreferencesStore()
 const session = useSessionStore()
 const route = useRoute()
 const router = useRouter()
+// No celular o aviso fica no topo: embaixo ele cobre o botão Salvar do fim dos formulários
+const wide = useMediaQuery('(min-width: 640px)')
 
 // Sessão encerrada pelo servidor enquanto o usuário estava numa área protegida
 watch(
@@ -31,5 +34,10 @@ watch(
 
 <template>
   <RouterView />
-  <Toaster :theme="preferences.theme" position="bottom-right" rich-colors close-button />
+  <Toaster
+    :theme="preferences.theme"
+    :position="wide ? 'bottom-right' : 'top-center'"
+    rich-colors
+    close-button
+  />
 </template>

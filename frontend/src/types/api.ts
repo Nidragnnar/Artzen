@@ -145,6 +145,7 @@ export interface Commission {
   allowed_transitions: CommissionStatus[]
   can_archive: boolean
   internal_notes: string | null
+  delivery_info: string | null
   references: CommissionReference[]
   is_overdue: boolean
   progress_percent?: number | null
@@ -270,6 +271,7 @@ export interface StoredFile {
   is_image: boolean
   commission_id: string | null
   client_id: string | null
+  client_visible: boolean
   commission?: { id: string; title: string } | null
   client?: { id: string; name: string } | null
   tags?: string[]
@@ -306,4 +308,93 @@ export interface Dashboard {
   finance_month: Partial<Record<Currency, FinanceTotals>>
   receivable: Partial<Record<Currency, number>>
   monthly: DashboardMonth[]
+}
+
+// Portfólio público (/@slug)
+export interface SocialLink {
+  label: string
+  url: string
+}
+
+export interface PortfolioProfile {
+  id: string
+  slug: string
+  display_name: string
+  bio: string | null
+  avatar_file_id: string | null
+  banner_file_id: string | null
+  avatar?: StoredFile | null
+  banner?: StoredFile | null
+  social_links: SocialLink[]
+  is_published: boolean
+  public_url: string
+  updated_at: string | null
+}
+
+export interface PortfolioProfileResponse {
+  data: PortfolioProfile | null
+  suggested_slug: string | null
+}
+
+export interface PortfolioItem {
+  id: string
+  title: string
+  description: string | null
+  category: string | null
+  is_featured: boolean
+  is_public: boolean
+  position: number
+  cover_file_id: string | null
+  cover?: StoredFile | null
+  images: StoredFile[]
+  tags: string[]
+  created_at: string
+}
+
+// Links de acompanhamento (o token só vem na criação, em `url`)
+export interface ShareLink {
+  id: string
+  label: string | null
+  active: boolean
+  expires_at: string | null
+  revoked_at: string | null
+  last_accessed_at: string | null
+  access_count: number
+  created_at: string
+}
+
+// Portal do cliente: só o que o artista liberou
+export interface PortalFile {
+  id: string
+  name: string
+  size: number
+  is_image: boolean
+  width: number | null
+  height: number | null
+  preview_url: string | null
+  download_url: string
+  created_at: string
+}
+
+export interface PortalView {
+  artist: { name: string; portfolio_url: string | null }
+  commission: {
+    title: string
+    status: CommissionStatus
+    due_date: string | null
+    progress_percent: number | null
+    delivery_info: string | null
+    updated_at: string | null
+  }
+  updates: Array<{
+    id: string
+    type: CommissionUpdate['type']
+    body: string | null
+    progress_percent: number | null
+    from_status: CommissionStatus | null
+    to_status: CommissionStatus | null
+    created_at: string
+  }>
+  files: PortalFile[]
+  link: { expires_at: string | null }
 }

@@ -2,18 +2,20 @@
 
 namespace App\Actions\Files;
 
+use App\Models\PortfolioItem;
 use App\Models\StoredFile;
 use App\Models\Tag;
 
 /**
- * Troca as tags do arquivo pelos nomes informados, criando as que não existem no workspace.
+ * Troca as tags do arquivo (ou trabalho do portfólio) pelos nomes informados,
+ * criando as que não existem no workspace.
  */
 class SyncFileTags
 {
     /**
      * @param  list<string>  $names
      */
-    public function handle(StoredFile $file, array $names): void
+    public function handle(StoredFile|PortfolioItem $file, array $names): void
     {
         $ids = [];
         foreach ($names as $name) {

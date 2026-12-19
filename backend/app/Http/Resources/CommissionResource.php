@@ -42,6 +42,7 @@ class CommissionResource extends JsonResource
                 : [],
             'can_archive' => $this->status->canBeArchived(),
             'internal_notes' => $this->internal_notes,
+            'delivery_info' => $this->delivery_info,
             'references' => $this->references,
             'is_overdue' => $this->isOverdue($today),
             'progress_percent' => $this->when(array_key_exists('progress_percent', $this->getAttributes()), fn () => $this->getAttribute('progress_percent') === null ? null : (int) $this->getAttribute('progress_percent')),

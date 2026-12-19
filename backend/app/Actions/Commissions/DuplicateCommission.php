@@ -18,7 +18,7 @@ class DuplicateCommission
     public function handle(Commission $original): Commission
     {
         return DB::transaction(function () use ($original) {
-            $copy = $original->replicate(['status', 'status_changed_at', 'archived_at', 'due_date', 'deleted_at']);
+            $copy = $original->replicate(['status', 'status_changed_at', 'archived_at', 'due_date', 'deleted_at', 'delivery_info']);
             $copy->title = mb_substr(__(':title (cópia)', ['title' => $original->title]), 0, 160);
             $copy->status = CommissionStatus::Inquiry;
             $copy->status_changed_at = now();

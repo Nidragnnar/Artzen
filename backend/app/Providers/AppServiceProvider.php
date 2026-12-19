@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\PortfolioItem;
 use App\Models\StoredFile;
 use App\Support\Workspace\CurrentWorkspace;
 use Carbon\CarbonImmutable;
@@ -31,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
         Date::use(CarbonImmutable::class);
 
         // Nomes curtos e estáveis nas tabelas polimórficas (taggables)
-        Relation::morphMap(['file' => StoredFile::class]);
+        Relation::morphMap(['file' => StoredFile::class, 'portfolio_item' => PortfolioItem::class]);
 
         // Senha: mínimo 8, com letras e números; em produção, recusa senhas vazadas
         Password::defaults(fn () => $this->app->isProduction()
@@ -45,6 +46,10 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)
             ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
+
+        // Páginas públicas do portfólio e portal do cliente (sem login): por IP
+        RateLimiter::for('public', fn (Request $request) => Limit::perMinute(240)->by($request->ip()));
+        RateLimiter::for('portal', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 
         RateLimiter::for('health', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
 

@@ -3,6 +3,8 @@
 namespace App\Actions\Files;
 
 use App\Models\Commission;
+use App\Models\PortfolioItem;
+use App\Models\PortfolioProfile;
 use App\Models\StoredFile;
 use App\Services\Activity\ActivityLogger;
 use Illuminate\Support\Arr;
@@ -43,6 +45,11 @@ class UpdateFile
     {
         DB::transaction(function () use ($file) {
             $file->tags()->detach();
+            // Some do portfólio também (o registro fica, mas o conteúdo sai do bucket)
+            PortfolioProfile::query()->where('avatar_file_id', $file->id)->update(['avatar_file_id' => null]);
+            PortfolioProfile::query()->where('banner_file_id', $file->id)->update(['banner_file_id' => null]);
+            PortfolioItem::query()->where('cover_file_id', $file->id)->update(['cover_file_id' => null]);
+            DB::table('portfolio_item_files')->where('file_id', $file->id)->delete();
             $file->delete();
             $this->activity->log('file.deleted', $file, ['name' => $file->original_name]);
         });

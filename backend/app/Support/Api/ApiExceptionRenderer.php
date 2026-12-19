@@ -59,6 +59,7 @@ class ApiExceptionRenderer
             $e instanceof TokenMismatchException => [419, 'csrf_token_mismatch'],
             $e instanceof ThrottleRequestsException => [429, 'too_many_requests'],
             $e instanceof HttpExceptionInterface && $e->getStatusCode() === 419 => [419, 'csrf_token_mismatch'],
+            $e instanceof HttpExceptionInterface && $e->getStatusCode() === 410 => [410, 'gone'],
             $e instanceof HttpExceptionInterface && $e->getStatusCode() < 500 => [$e->getStatusCode(), 'http_error'],
             $e instanceof HttpExceptionInterface && $e->getStatusCode() === 503 => [503, 'service_unavailable'],
             default => [500, 'server_error'],

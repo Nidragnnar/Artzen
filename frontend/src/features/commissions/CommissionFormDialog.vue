@@ -65,6 +65,7 @@ const schema = z.object({
   status: z.string(),
   description: optionalText(10000),
   internal_notes: optionalText(10000),
+  delivery_info: optionalText(5000),
   // Um link por linha
   references: z.string().transform((v, ctx) => {
     const lines = v
@@ -94,6 +95,7 @@ const { values, errors, formError, submitting, submit } = useZodForm(schema, {
   status: 'inquiry',
   description: '',
   internal_notes: '',
+  delivery_info: '',
   references: '',
 })
 
@@ -110,6 +112,7 @@ watch(open, (isOpen) => {
   values.status = 'inquiry'
   values.description = c?.description ?? ''
   values.internal_notes = c?.internal_notes ?? ''
+  values.delivery_info = c?.delivery_info ?? ''
   values.references = c?.references.map((r) => r.url).join('\n') ?? ''
   errors.value = {}
   formError.value = null
@@ -127,6 +130,7 @@ function onSubmit() {
       priority: data.priority as Priority,
       description: data.description,
       internal_notes: data.internal_notes,
+      delivery_info: data.delivery_info,
       // Edição mantém os nomes das referências já existentes
       references: data.references.map((r) => ({
         url: r.url,
@@ -331,6 +335,24 @@ const referencesError = computed(() => {
             <Textarea
               id="c-notes"
               v-model="values.internal_notes"
+              rows="2"
+              :aria-invalid="invalid"
+              :aria-describedby="describedBy"
+            />
+          </template>
+        </FormField>
+
+        <FormField
+          id="c-delivery"
+          :label="t('commissions.fields.deliveryInfo')"
+          :hint="t('commissions.fields.deliveryInfoHint')"
+          :error="errors.delivery_info"
+          optional
+        >
+          <template #default="{ invalid, describedBy }">
+            <Textarea
+              id="c-delivery"
+              v-model="values.delivery_info"
               rows="2"
               :aria-invalid="invalid"
               :aria-describedby="describedBy"

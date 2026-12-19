@@ -65,6 +65,12 @@ export const router = createRouter({
           meta: { title: 'nav.finance' },
         },
         {
+          path: 'portfolio',
+          name: 'portfolio',
+          component: () => import('@/features/portfolio/PortfolioPage.vue'),
+          meta: { title: 'nav.portfolio' },
+        },
+        {
           path: 'files',
           name: 'files',
           component: () => import('@/features/files/FilesPage.vue'),
@@ -96,6 +102,14 @@ export const router = createRouter({
           meta: { title: 'auth.register.title' },
         },
       ],
+    },
+    // Portal do cliente: público, o token do link é a credencial
+    {
+      path: '/portal/:token([A-Za-z0-9]{48})',
+      name: 'portal',
+      component: () => import('@/features/portal/PortalPage.vue'),
+      props: true,
+      meta: { title: 'portal.view.title' },
     },
     {
       path: '/status',

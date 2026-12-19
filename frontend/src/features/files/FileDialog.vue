@@ -7,6 +7,7 @@ import { toast } from 'vue-sonner'
 import ConfirmDialog from '@/components/shared/ConfirmDialog.vue'
 import FormField from '@/components/shared/FormField.vue'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -16,6 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { useClientOptionsQuery } from '@/features/clients/api'
 import { useCommissionsQuery } from '@/features/commissions/api'
@@ -40,6 +42,7 @@ const name = ref('')
 const commissionId = ref('')
 const clientId = ref('')
 const tags = ref('')
+const clientVisible = ref(false)
 const confirmOpen = ref(false)
 
 const commissionOptions = computed(() => {
@@ -63,6 +66,7 @@ watch(open, (isOpen) => {
   commissionId.value = props.file.commission_id ?? ''
   clientId.value = props.file.client_id ?? ''
   tags.value = (props.file.tags ?? []).join(', ')
+  clientVisible.value = props.file.client_visible
 })
 
 async function save() {
@@ -74,6 +78,8 @@ async function save() {
         original_name: name.value.trim(),
         commission_id: commissionId.value || null,
         client_id: commissionId.value ? null : clientId.value || null,
+        // Só vale com comissão: o portal mostra arquivos da comissão do link
+        client_visible: !!commissionId.value && clientVisible.value,
         tags: tags.value
           .split(',')
           .map((tag) => tag.trim())
@@ -177,6 +183,17 @@ async function onDelete() {
           >
             <Input id="file-tags" v-model="tags" autocomplete="off" />
           </FormField>
+          <div v-if="commissionId" class="flex items-start gap-2">
+            <Checkbox id="file-client-visible" v-model="clientVisible" class="mt-0.5" />
+            <div class="grid gap-0.5">
+              <Label for="file-client-visible" class="font-normal">
+                {{ t('files.fields.clientVisible') }}
+              </Label>
+              <span class="text-xs text-muted-foreground">
+                {{ t('files.fields.clientVisibleHint') }}
+              </span>
+            </div>
+          </div>
           <RouterLink
             v-if="file.commission"
             :to="{ name: 'commission-detail', params: { id: file.commission.id } }"

@@ -9,6 +9,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api/v1',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // Portfólio público (/@slug): HTML do servidor, sem sessão
+        then: fn () => Route::middleware(['throttle:public', SubstituteBindings::class])->group(base_path('routes/public.php')),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // SPA na mesma origem: cookie de sessão + CSRF do Sanctum (ADR 0005)

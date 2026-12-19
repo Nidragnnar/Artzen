@@ -33,7 +33,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property ?CarbonImmutable $status_changed_at
  * @property list<array{url: string, label?: string|null}> $references
  */
-#[Fillable(['client_id', 'title', 'description', 'category', 'price_amount', 'currency', 'due_date', 'priority', 'internal_notes', 'references'])]
+#[Fillable(['client_id', 'title', 'description', 'category', 'price_amount', 'currency', 'due_date', 'priority', 'internal_notes', 'references', 'delivery_info'])]
 class Commission extends Model
 {
     /** @use HasFactory<CommissionFactory> */
@@ -101,6 +101,16 @@ class Commission extends Model
     public function files(): HasMany
     {
         return $this->hasMany(StoredFile::class);
+    }
+
+    /**
+     * Links de acompanhamento do cliente.
+     *
+     * @return HasMany<CommissionShareLink, $this>
+     */
+    public function shareLinks(): HasMany
+    {
+        return $this->hasMany(CommissionShareLink::class);
     }
 
     /**
