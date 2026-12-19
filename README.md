@@ -1,0 +1,53 @@
+# ArtistHub
+
+Plataforma para artistas digitais gerenciarem clientes, comissões, prazos, finanças, arquivos e portfólio.
+
+> Fase atual: **0 — Fundação**. Veja [docs/00-arquitetura-e-plano-fase-0.md](docs/00-arquitetura-e-plano-fase-0.md) e as decisões em [docs/adr/](docs/adr/).
+
+## Estrutura
+
+| Pasta | Conteúdo |
+|---|---|
+| `backend/` | API Laravel 13 (PHP 8.4) |
+| `frontend/` | SPA Vue 3 + TypeScript + Vite + Tailwind + shadcn-vue |
+| `e2e/` | testes ponta a ponta (Playwright) |
+| `docker/` | imagens e configurações dos serviços |
+| `docs/` | arquitetura e decisões (ADRs) |
+
+## Rodar do zero
+
+Pré-requisito: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (no Windows, com WSL 2).
+
+```powershell
+docker compose up -d --build
+```
+
+A primeira subida instala as dependências, cria o `.env` do backend, roda as migrations e cria o bucket de arquivos. Pode levar alguns minutos.
+
+Depois abra **http://localhost:8080**: a tela de status mostra o banco, o Redis e o armazenamento respondendo.
+
+| Serviço | Endereço |
+|---|---|
+| Aplicação | http://localhost:8080 |
+| Documentação da API | http://localhost:8080/docs/api |
+| E-mails de teste (Mailpit) | http://localhost:8025 |
+| PostgreSQL | `localhost:5432` (usuário/senha `artisthub`) |
+
+Parar: `docker compose down`. Apagar também os dados locais: `docker compose down -v`.
+
+## Testes e qualidade
+
+```powershell
+# Backend (Pest, banco artisthub_test separado)
+docker compose exec php php artisan test
+
+# Backend: formatação e análise estática
+docker compose exec php vendor/bin/pint --test
+docker compose exec php vendor/bin/phpstan analyse
+
+# Frontend: tipagem, lint e testes (Vitest)
+docker compose exec vite npm run check
+
+# Ponta a ponta (com o ambiente rodando)
+cd e2e; npm install; npm run install-browsers; npm test
+```

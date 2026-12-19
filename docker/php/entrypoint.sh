@@ -1,0 +1,40 @@
+#!/bin/sh
+# Prepara o backend antes de iniciar o processo do contêiner.
+# Só o serviço "php" executa a preparação (ARTISTHUB_SETUP=1); o worker apenas espera.
+set -e
+
+cd /var/www/backend
+
+if [ "${ARTISTHUB_SETUP:-0}" = "1" ]; then
+    rm -f /tmp/artisthub-ready
+
+    # Reinstala dependências quando o composer.lock muda
+    lock_hash=$(sha1sum composer.lock | cut -d' ' -f1)
+    if [ ! -f vendor/.lockhash ] || [ "$(cat vendor/.lockhash)" != "$lock_hash" ]; then
+        echo "[setup] composer install"
+        composer install --no-interaction --prefer-dist
+        echo "$lock_hash" > vendor/.lockhash
+    fi
+
+    if [ ! -f .env ]; then
+        echo "[setup] criando .env a partir de .env.example"
+        cp .env.example .env
+    fi
+    if ! grep -q '^APP_KEY=base64:' .env; then
+        php artisan key:generate --force
+    fi
+
+    echo "[setup] aguardando PostgreSQL"
+    until pg_isready -h "${DB_HOST:-postgres}" -U "${DB_USERNAME:-artisthub}" -q; do sleep 1; done
+
+    php artisan migrate --force
+    php artisan artisthub:storage-setup
+
+    touch /tmp/artisthub-ready
+    echo "[setup] pronto"
+else
+    echo "[worker] aguardando preparação do serviço php"
+    until [ -f vendor/.lockhash ] && [ -f .env ]; do sleep 2; done
+fi
+
+exec "$@"

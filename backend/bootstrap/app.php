@@ -1,0 +1,23 @@
+<?php
+
+use App\Support\Api\ApiExceptionRenderer;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: 'api/v1',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        // SPA na mesma origem: cookie de sessão + CSRF do Sanctum (ADR 0005)
+        $middleware->statefulApi();
+        $middleware->throttleApi('api');
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        // Toda resposta de erro da API sai no formato padrão { message, code, errors? }
+        $exceptions->render(fn (Throwable $e, $request) => ApiExceptionRenderer::render($e, $request));
+    })->create();

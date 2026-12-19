@@ -1,0 +1,11 @@
+{
+  "identities": [
+    {
+      "name": "artisthub-dev",
+      "credentials": [
+        { "accessKey": "artisthub", "secretKey": "artisthub-dev-secret" }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}
