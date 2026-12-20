@@ -10,8 +10,11 @@ return [
     'trial_days' => (int) env('PLANS_TRIAL_DAYS', 14),
     'trial_plan' => 'pro',
 
-    // Enquanto não há pagamento online: como assinar
+    // Contato alternativo para assinar (quando o Stripe não está configurado)
     'contact' => env('BILLING_CONTACT'),
+
+    // Dias de tolerância depois do fim do período pago, enquanto o Stripe tenta a renovação
+    'grace_days' => (int) env('PLANS_GRACE_DAYS', 3),
 
     'plans' => [
         'free' => [
@@ -30,6 +33,8 @@ return [
         'pro' => [
             'name' => 'Pro',
             'price' => ['amount' => (int) env('PLANS_PRO_PRICE_CENTS', 500), 'currency' => 'USD'],
+            // Preço recorrente no Stripe (price_...); criado por php artisan billing:stripe-setup
+            'stripe_price' => env('STRIPE_PRICE_PRO'),
             'available' => true,
             'limits' => [
                 'active_commissions' => null,
@@ -43,6 +48,7 @@ return [
         'studio' => [
             'name' => 'Studio',
             'price' => ['amount' => (int) env('PLANS_STUDIO_PRICE_CENTS', 1200), 'currency' => 'USD'],
+            'stripe_price' => env('STRIPE_PRICE_STUDIO'),
             // Equipe (convites e permissões) ainda não existe: o plano aparece como "em breve"
             'available' => false,
             'limits' => [

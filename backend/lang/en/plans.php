@@ -19,5 +19,8 @@ return [
         'portfolio_custom' => 'Portfolio with banner and no Artzen branding',
     ],
     'trial_unavailable' => 'The free trial was already used in this studio or is not available.',
+    'manage_in_stripe' => 'Card subscriptions are managed in "Manage subscription".',
+    'stripe_unavailable' => 'Online payment is unavailable right now.',
+    'already_subscribed' => 'This studio already has a paid subscription. Use "Manage subscription".',
     'nothing_to_cancel' => 'There is no active subscription to cancel.',
 ];

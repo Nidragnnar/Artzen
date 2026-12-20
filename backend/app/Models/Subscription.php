@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable $started_at
  * @property ?CarbonImmutable $current_period_end
  * @property ?CarbonImmutable $ended_at
+ * @property bool $cancel_at_period_end
  */
 class Subscription extends Model
 {
@@ -35,6 +36,7 @@ class Subscription extends Model
     {
         return [
             'price_amount' => 'integer',
+            'cancel_at_period_end' => 'boolean',
             'started_at' => 'immutable_datetime',
             'current_period_end' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',
@@ -43,7 +45,16 @@ class Subscription extends Model
 
     public function isCurrent(): bool
     {
-        return in_array($this->status, self::CURRENT, true)
-            && ($this->current_period_end === null || $this->current_period_end->isFuture());
+        if (! in_array($this->status, self::CURRENT, true)) {
+            return false;
+        }
+        if ($this->current_period_end === null) {
+            return true;
+        }
+        // Stripe renovando: alguns dias de tolerância até o webhook da renovação chegar
+        // (quem cancelou não renova, então perde o plano no fim do período)
+        $grace = $this->provider === 'stripe' && ! $this->cancel_at_period_end ? (int) config('plans.grace_days') : 0;
+
+        return $this->current_period_end->addDays($grace)->isFuture();
     }
 }

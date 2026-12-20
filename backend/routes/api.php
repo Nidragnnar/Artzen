@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\SubtaskController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
+use App\Http\Controllers\Webhooks\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // Prefixo /api/v1 definido em bootstrap/app.php
@@ -36,6 +37,9 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::get('/me', [AuthController::class, 'me'])->name('me');
     });
 });
+
+// Webhook do Stripe: sem sessão; a assinatura do evento é a credencial
+Route::post('/webhooks/stripe', StripeWebhookController::class)->middleware('throttle:public')->name('webhooks.stripe');
 
 // Catálogo de planos (público)
 Route::get('/plans', [BillingController::class, 'plans'])->name('plans');
@@ -67,6 +71,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/billing', [BillingController::class, 'show'])->name('billing.show');
         Route::post('/billing/trial', [BillingController::class, 'trial'])->name('billing.trial');
         Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
+        Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
+        Route::post('/billing/portal', [BillingController::class, 'portal'])->name('billing.portal');
 
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 

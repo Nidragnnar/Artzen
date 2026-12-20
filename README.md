@@ -35,9 +35,13 @@ Depois abra **http://localhost:8080** e crie uma conta. A tela de status fica em
 
 Parar: `docker compose down`. Apagar também os dados locais: `docker compose down -v`.
 
+## Pagamento online (Stripe)
+
+Para cobrar o Pro com cartão, siga [docs/stripe.md](docs/stripe.md): chave de teste no `backend/.env`, `php artisan billing:stripe-setup` e `docker compose --profile stripe up -d stripe` para os webhooks.
+
 ## Ativar um plano manualmente
 
-Enquanto não há pagamento online, depois de receber o pagamento:
+Sem Stripe (ou para casos especiais, como Pix), depois de receber o pagamento:
 
 ```powershell
 docker compose exec php php artisan plans:set <slug-do-estudio> pro --months=1 --ref="pix 20/12"

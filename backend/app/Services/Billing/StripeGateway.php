@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Services\Billing;
+
+use App\Models\User;
+use App\Models\Workspace;
+use Stripe\StripeClient;
+
+/**
+ * Chamadas ao Stripe usadas pelo app (checkout e portal). Nos testes, trocada por uma versão falsa.
+ */
+class StripeGateway
+{
+    private ?StripeClient $client = null;
+
+    public function enabled(): bool
+    {
+        return filled(config('services.stripe.secret'));
+    }
+
+    /**
+     * Página de pagamento do Stripe para assinar o plano. Devolve o endereço para onde levar o artista.
+     */
+    public function checkoutUrl(Workspace $workspace, string $plan, string $priceId, User $user, string $returnUrl): string
+    {
+        $metadata = ['workspace_id' => $workspace->id, 'plan' => $plan];
+
+        $session = $this->client()->checkout->sessions->create([
+            'mode' => 'subscription',
+            'line_items' => [['price' => $priceId, 'quantity' => 1]],
+            // Reaproveita o cliente do estúdio; na primeira vez, o Stripe cria com o e-mail de quem assina
+            ...($workspace->stripe_customer_id
+                ? ['customer' => $workspace->stripe_customer_id]
+                : ['customer_email' => $user->email]),
+            'client_reference_id' => $workspace->id,
+            'metadata' => $metadata,
+            'subscription_data' => ['metadata' => $metadata],
+            'locale' => 'pt-BR',
+            'allow_promotion_codes' => true,
+            'success_url' => $returnUrl.'?checkout=success',
+            'cancel_url' => $returnUrl.'?checkout=canceled',
+        ]);
+
+        return (string) $session->url;
+    }
+
+    /**
+     * Portal do Stripe: trocar cartão, ver recibos e cancelar.
+     */
+    public function portalUrl(string $customerId, string $returnUrl): string
+    {
+        $session = $this->client()->billingPortal->sessions->create([
+            'customer' => $customerId,
+            'return_url' => $returnUrl,
+            'locale' => 'pt-BR',
+        ]);
+
+        return (string) $session->url;
+    }
+
+    public function client(): StripeClient
+    {
+        return $this->client ??= new StripeClient((string) config('services.stripe.secret'));
+    }
+}

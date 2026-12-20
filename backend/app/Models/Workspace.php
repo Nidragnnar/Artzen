@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property Currency $default_currency
  * @property ?CarbonImmutable $onboarding_dismissed_at
+ * @property ?string $stripe_customer_id
  * @property-read WorkspaceMember $membership vínculo do usuário consultado (via User::workspaces)
  */
 #[Fillable(['name', 'default_currency', 'timezone'])]

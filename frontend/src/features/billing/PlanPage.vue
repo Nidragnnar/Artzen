@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, Sparkles } from '@lucide/vue'
+import { Check, CreditCard, ExternalLink, Sparkles } from '@lucide/vue'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,13 +23,16 @@ import { Skeleton } from '@/components/ui/skeleton'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import QueryError from '@/components/shared/QueryError.vue'
 import { useSessionStore } from '@/stores/session'
-import type { LimitKey, Plan } from '@/types/api'
+import type { LimitKey, Plan, PlanCode } from '@/types/api'
 import { formatDate, formatMoney } from '@/utils/format'
 import { notifyError } from '@/utils/notify'
 import {
   formatBytes,
   useBillingQuery,
   useCancelSubscriptionMutation,
+  useCheckoutMutation,
+  usePortalMutation,
+  useRefreshPlan,
   usePlansQuery,
   useStartTrialMutation,
   usageRatio,
@@ -40,6 +44,51 @@ const billing = useBillingQuery()
 const plans = usePlansQuery()
 const startTrial = useStartTrialMutation()
 const cancel = useCancelSubscriptionMutation()
+const checkout = useCheckoutMutation()
+const portal = usePortalMutation()
+const route = useRoute()
+const router = useRouter()
+
+const isStripe = computed(() => billing.data.value?.subscription?.provider === 'stripe')
+
+// Volta do pagamento: o plano só muda quando o webhook do Stripe chega, então confere por alguns segundos
+onMounted(async () => {
+  const result = route.query.checkout
+  if (!result) return
+  await router.replace({ query: {} })
+  if (result === 'canceled') {
+    toast.info(t('billing.checkoutCanceled'))
+    return
+  }
+  const id = toast.loading(t('billing.checkoutProcessing'))
+  for (let i = 0; i < 15; i++) {
+    const { data } = await billing.refetch()
+    if (data?.subscription?.provider === 'stripe') {
+      await refreshPlan()
+      toast.success(t('billing.checkoutDone'), { id })
+      return
+    }
+    await new Promise((r) => setTimeout(r, 2000))
+  }
+  toast.warning(t('billing.checkoutSlow'), { id, duration: 10000 })
+})
+const refreshPlan = useRefreshPlan()
+
+async function onCheckout(plan: PlanCode) {
+  try {
+    await checkout.mutateAsync(plan)
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+async function onPortal() {
+  try {
+    await portal.mutateAsync()
+  } catch (e) {
+    notifyError(e)
+  }
+}
 
 const tz = computed(() => session.currentWorkspace?.timezone)
 const LIMITS: LimitKey[] = ['active_commissions', 'clients', 'storage_mb', 'portfolio_items']
@@ -49,6 +98,12 @@ const status = computed(() => {
   if (!sub) return t('billing.freeForever')
   if (sub.status === 'trialing' && sub.current_period_end)
     return t('billing.trialUntil', { date: formatDate(sub.current_period_end, tz.value) })
+  if (sub.provider === 'stripe' && sub.current_period_end) {
+    const date = formatDate(sub.current_period_end, tz.value)
+    return sub.cancel_at_period_end
+      ? t('billing.endsOn', { date })
+      : t('billing.renewsOn', { date })
+  }
   return sub.current_period_end
     ? t('billing.activeUntil', { date: formatDate(sub.current_period_end, tz.value) })
     : t('billing.activeOpen')
@@ -117,7 +172,21 @@ async function onCancel() {
         </CardHeader>
         <CardContent class="grid gap-4">
           <p class="text-sm text-muted-foreground" data-testid="plan-status">{{ status }}</p>
-          <template v-if="billing.data.value?.subscription">
+          <!-- Pago com cartão: tudo se gerencia no portal do Stripe -->
+          <div v-if="isStripe && billing.data.value?.can_manage" class="grid gap-1">
+            <Button
+              variant="outline"
+              class="w-fit"
+              data-testid="manage-subscription"
+              :disabled="portal.isPending.value || portal.isSuccess.value"
+              @click="onPortal"
+            >
+              <ExternalLink />
+              {{ portal.isSuccess.value ? t('billing.redirecting') : t('billing.manage') }}
+            </Button>
+            <p class="text-xs text-muted-foreground">{{ t('billing.manageHint') }}</p>
+          </div>
+          <template v-else-if="billing.data.value?.subscription">
             <AlertDialog v-if="billing.data.value.can_manage">
               <AlertDialogTrigger as-child>
                 <Button variant="outline" class="w-fit">{{ t('billing.cancel') }}</Button>
@@ -198,7 +267,8 @@ async function onCancel() {
     </div>
 
     <!-- Planos -->
-    <div class="grid gap-4 md:grid-cols-3">
+    <!-- 3 colunas só em telas largas: os botões e listas precisam de espaço -->
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <template v-if="plans.isPending.value">
         <Skeleton v-for="n in 3" :key="n" class="h-80 w-full rounded-xl" />
       </template>
@@ -206,6 +276,7 @@ async function onCancel() {
         v-for="plan in plans.data.value ?? []"
         :key="plan.code"
         :data-plan="plan.code"
+        class="min-w-0"
         :class="{ 'ring-2 ring-primary': billing.data.value?.plan.code === plan.code }"
       >
         <CardHeader>
@@ -245,6 +316,7 @@ async function onCancel() {
             <Button
               v-if="billing.data.value.trial.available && billing.data.value.can_manage"
               data-testid="start-trial"
+              class="h-auto min-h-9 py-2 whitespace-normal"
               :disabled="startTrial.isPending.value"
               @click="onTrial"
             >
@@ -265,19 +337,35 @@ async function onCancel() {
             "
             class="grid gap-1"
           >
-            <Button
-              v-if="contactHref"
-              as="a"
-              :href="contactHref"
-              target="_blank"
-              rel="noopener"
-              variant="outline"
-            >
-              {{ t('billing.subscribe') }}
-            </Button>
-            <p class="text-xs text-muted-foreground">
-              {{ contactHref ? t('billing.subscribeHint') : t('billing.paymentSoon') }}
-            </p>
+            <template v-if="billing.data.value?.stripe.plans.includes(plan.code)">
+              <Button
+                v-if="billing.data.value.can_manage"
+                :variant="billing.data.value.trial.available ? 'outline' : 'default'"
+                :data-testid="`checkout-${plan.code}`"
+                class="h-auto min-h-9 py-2 whitespace-normal"
+                :disabled="checkout.isPending.value || checkout.isSuccess.value"
+                @click="onCheckout(plan.code)"
+              >
+                <CreditCard />
+                {{ checkout.isSuccess.value ? t('billing.redirecting') : t('billing.payWithCard') }}
+              </Button>
+              <p class="text-xs text-muted-foreground">{{ t('billing.securePayment') }}</p>
+            </template>
+            <template v-else>
+              <Button
+                v-if="contactHref"
+                as="a"
+                :href="contactHref"
+                target="_blank"
+                rel="noopener"
+                variant="outline"
+              >
+                {{ t('billing.subscribe') }}
+              </Button>
+              <p class="text-xs text-muted-foreground">
+                {{ contactHref ? t('billing.subscribeHint') : t('billing.paymentSoon') }}
+              </p>
+            </template>
           </div>
         </CardContent>
       </Card>

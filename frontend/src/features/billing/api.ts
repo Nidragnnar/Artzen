@@ -9,6 +9,7 @@ import type {
   LimitKey,
   Onboarding,
   Plan,
+  PlanCode,
   PlanFeature,
   Workspace,
 } from '@/types/api'
@@ -70,6 +71,25 @@ export function useCancelSubscriptionMutation() {
     onSuccess: refresh,
   })
 }
+
+// Checkout e portal ficam no site do Stripe: a API devolve o endereço e o app vai para lá
+export function useCheckoutMutation() {
+  return useMutation({
+    mutationFn: async (plan: PlanCode) =>
+      (await http.post<ApiResponse<{ url: string }>>('/billing/checkout', { plan })).data.data.url,
+    onSuccess: (url) => window.location.assign(url),
+  })
+}
+
+export function usePortalMutation() {
+  return useMutation({
+    mutationFn: async () =>
+      (await http.post<ApiResponse<{ url: string }>>('/billing/portal')).data.data.url,
+    onSuccess: (url) => window.location.assign(url),
+  })
+}
+
+export { useRefreshPlan }
 
 export function useOnboardingQuery() {
   const ws = useWorkspaceKey()

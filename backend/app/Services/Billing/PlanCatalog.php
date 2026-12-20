@@ -8,7 +8,7 @@ namespace App\Services\Billing;
 class PlanCatalog
 {
     /**
-     * @return array<string, array{name: string, price: array{amount: int, currency: string}, available: bool, limits: array<string, ?int>, features: list<string>}>
+     * @return array<string, array{name: string, price: array{amount: int, currency: string}, stripe_price?: ?string, available: bool, limits: array<string, ?int>, features: list<string>}>
      */
     public function all(): array
     {
@@ -21,7 +21,7 @@ class PlanCatalog
     }
 
     /**
-     * @return array{name: string, price: array{amount: int, currency: string}, available: bool, limits: array<string, ?int>, features: list<string>}
+     * @return array{name: string, price: array{amount: int, currency: string}, stripe_price?: ?string, available: bool, limits: array<string, ?int>, features: list<string>}
      */
     public function get(string $code): array
     {
@@ -52,6 +52,8 @@ class PlanCatalog
     {
         $list = [];
         foreach ($this->all() as $code => $plan) {
+            // Id do preço no Stripe fica só no servidor
+            unset($plan['stripe_price']);
             $list[] = ['code' => $code, ...$plan, 'highlights' => PlanHighlights::for($plan)];
         }
 

@@ -20,5 +20,8 @@ return [
         'portfolio_custom' => 'Portfólio com banner e sem a marca Artzen',
     ],
     'trial_unavailable' => 'O teste grátis já foi usado neste estúdio ou não está disponível.',
+    'manage_in_stripe' => 'Assinaturas pagas com cartão são gerenciadas em "Gerenciar assinatura".',
+    'stripe_unavailable' => 'Pagamento online indisponível no momento.',
+    'already_subscribed' => 'Este estúdio já tem uma assinatura paga. Use "Gerenciar assinatura".',
     'nothing_to_cancel' => 'Não há assinatura ativa para cancelar.',
 ];

@@ -49,3 +49,10 @@ Antes dos testes, fiz backup do banco; depois restaurei e limpei do armazenament
 - Studio: convites de equipe e permissões.
 - Termos de uso e política de privacidade (precisam de revisão jurídica).
 - Exclusão e exportação de conta pelo próprio usuário (LGPD).
+
+## Atualização: pagamento online (2026-12-20)
+
+Implementado com Stripe (ADR 0012, guia em `docs/stripe.md`): checkout, portal de assinatura, webhook assinado e idempotente, tolerância de renovação e Stripe CLI opcional no Docker.
+
+- Testado: 13 testes Pest com webhooks assinados como o Stripe assina (ativação, repetição, renovação, cancelamento no fim do período, falha de pagamento, isolamento entre estúdios, permissões, Stripe fora do ar); tela verificada no navegador com um evento simulado.
+- Não testado: conta Stripe real (checkout, portal e Stripe CLI dependem da sua chave de teste).

@@ -99,6 +99,22 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
 
+  # Stripe CLI: encaminha os webhooks do Stripe (modo de teste) para o app local.
+  # Opcional: docker compose --profile stripe up -d stripe (precisa de STRIPE_SECRET no backend/.env)
+  stripe:
+    image: stripe/stripe-cli:latest
+    profiles: ["stripe"]
+    env_file: ./backend/.env
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        exec stripe listen --api-key "$$STRIPE_SECRET"
+        --forward-to http://nginx/api/v1/webhooks/stripe
+        --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.subscription.paused,customer.subscription.resumed
+    depends_on:
+      - nginx
+
 volumes:
   backend_vendor:
   frontend_node_modules:

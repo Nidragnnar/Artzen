@@ -427,7 +427,10 @@ export interface Billing {
     provider: 'trial' | 'manual' | 'stripe'
     started_at: string
     current_period_end: string | null
+    cancel_at_period_end: boolean
   } | null
+  // Pagamento online: planos que dá para assinar com cartão e se há portal do Stripe
+  stripe: { plans: PlanCode[]; portal: boolean }
   // Armazenamento em bytes; o resto em unidades
   usage: Record<LimitKey, number>
   trial: { available: boolean; days: number; plan: PlanCode }
