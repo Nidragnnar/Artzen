@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 import { i18n } from '@/i18n'
 import { useSessionStore } from '@/stores/session'
+import type { WorkspacePermission } from '@/types/api'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -9,6 +10,10 @@ declare module 'vue-router' {
     guestOnly?: boolean
     // Item da navegação que fica ativo (páginas de detalhe)
     nav?: string
+    // Página só para quem tem a permissão (o layout volta ao início sem ela)
+    permission?: WorkspacePermission
+    // Funciona logado ou não, mas precisa saber se há sessão
+    optionalAuth?: boolean
   }
 }
 
@@ -64,7 +69,7 @@ export const router = createRouter({
           path: 'finance',
           name: 'finance',
           component: () => import('@/features/finance/FinancePage.vue'),
-          meta: { title: 'nav.finance' },
+          meta: { title: 'nav.finance', permission: 'finance' },
         },
         {
           path: 'portfolio',
@@ -83,6 +88,12 @@ export const router = createRouter({
           name: 'plan',
           component: () => import('@/features/billing/PlanPage.vue'),
           meta: { title: 'billing.title', nav: 'settings' },
+        },
+        {
+          path: 'settings/team',
+          name: 'team',
+          component: () => import('@/features/team/TeamPage.vue'),
+          meta: { title: 'team.title', nav: 'settings' },
         },
         {
           path: 'settings',
@@ -119,6 +130,14 @@ export const router = createRouter({
       props: true,
       meta: { title: 'portal.view.title' },
     },
+    // Convite para a equipe: mostra de qual estúdio é; aceitar pede login
+    {
+      path: '/invite/:token([A-Za-z0-9]{48})',
+      name: 'invite',
+      component: () => import('@/features/team/InvitationPage.vue'),
+      props: true,
+      meta: { title: 'team.invite.pageTitle', optionalAuth: true },
+    },
     {
       path: '/status',
       name: 'system-status',
@@ -141,7 +160,9 @@ export function safeRedirect(value: unknown): string {
 
 export async function authGuard(to: RouteLocationNormalized) {
   const session = useSessionStore()
-  const needsSession = to.matched.some((r) => r.meta.requiresAuth || r.meta.guestOnly)
+  const needsSession = to.matched.some(
+    (r) => r.meta.requiresAuth || r.meta.guestOnly || r.meta.optionalAuth,
+  )
 
   if (needsSession) {
     try {

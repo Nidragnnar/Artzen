@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\WorkspacePermission;
 use App\Models\Commission;
 use App\Models\User;
 use App\Support\Workspace\CurrentWorkspace;
@@ -36,7 +37,7 @@ class CommissionPolicy
 
     public function delete(User $user, Commission $commission): bool
     {
-        return $this->owns($commission);
+        return $this->owns($commission) && $this->current->can(WorkspacePermission::Delete);
     }
 
     private function owns(Commission $commission): bool

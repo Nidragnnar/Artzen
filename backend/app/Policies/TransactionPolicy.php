@@ -2,12 +2,13 @@
 
 namespace App\Policies;
 
+use App\Enums\WorkspacePermission;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Workspace\CurrentWorkspace;
 
 /**
- * Todo integrante do workspace gerencia os registros dele; nada de fora do workspace ativo.
+ * Financeiro só para quem tem a permissão "finance" (dono e administrador têm todas).
  * O escopo global já impede achar registros de outro workspace; aqui é a segunda barreira.
  */
 class TransactionPolicy
@@ -16,27 +17,27 @@ class TransactionPolicy
 
     public function viewAny(User $user): bool
     {
-        return $this->current->has();
+        return $this->current->has() && $this->current->can(WorkspacePermission::Finance);
     }
 
     public function create(User $user): bool
     {
-        return $this->current->has();
+        return $this->current->has() && $this->current->can(WorkspacePermission::Finance);
     }
 
     public function view(User $user, Transaction $transaction): bool
     {
-        return $this->owns($transaction);
+        return $this->owns($transaction) && $this->current->can(WorkspacePermission::Finance);
     }
 
     public function update(User $user, Transaction $transaction): bool
     {
-        return $this->owns($transaction);
+        return $this->owns($transaction) && $this->current->can(WorkspacePermission::Finance);
     }
 
     public function delete(User $user, Transaction $transaction): bool
     {
-        return $this->owns($transaction);
+        return $this->owns($transaction) && $this->current->can(WorkspacePermission::Finance) && $this->current->can(WorkspacePermission::Delete);
     }
 
     private function owns(Transaction $transaction): bool

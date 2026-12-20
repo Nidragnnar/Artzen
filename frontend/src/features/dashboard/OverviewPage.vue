@@ -31,6 +31,7 @@ import TaskDialog from '@/features/work-queue/TaskDialog.vue'
 import { useOnboardingQuery } from '@/features/billing/api'
 import OnboardingCard from '@/features/onboarding/OnboardingCard.vue'
 import { useCurrentWorkspaceQuery } from '@/features/workspace/api'
+import { usePermissions } from '@/composables/usePermissions'
 import { useSessionStore } from '@/stores/session'
 import type { Currency } from '@/types/api'
 import { formatDate, formatMoney } from '@/utils/format'
@@ -40,6 +41,8 @@ const { t } = useI18n()
 const session = useSessionStore()
 const { data: workspace, isPending: workspacePending } = useCurrentWorkspaceQuery()
 const { data: dash, isPending, isError, refetch } = useDashboardQuery()
+// Sem a permissão de financeiro, cartões de dinheiro e o gráfico de receita não aparecem
+const { canFinance } = usePermissions()
 
 const firstName = computed(() => session.user?.name.split(' ')[0] ?? '')
 const timeZone = computed(() => workspace.value?.timezone)
@@ -184,7 +187,7 @@ const paymentOpen = ref(false)
           <UserPlus />
           {{ t('clients.new') }}
         </Button>
-        <Button variant="outline" @click="paymentOpen = true">
+        <Button v-if="canFinance" variant="outline" @click="paymentOpen = true">
           <HandCoins />
           {{ t('dashboard.registerPayment') }}
         </Button>
@@ -237,7 +240,10 @@ const paymentOpen = ref(false)
       </div>
 
       <!-- Dinheiro: receita do mês e quanto falta receber, por moeda -->
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div
+        v-if="canFinance && dash.finance_month && dash.receivable"
+        class="grid gap-4 sm:grid-cols-2"
+      >
         <RouterLink :to="{ name: 'finance' }" class="group" data-testid="kpi-revenue">
           <Card class="h-full gap-2 py-4 transition-colors group-hover:border-primary/40">
             <CardHeader class="flex flex-row items-center justify-between px-4">
@@ -341,7 +347,7 @@ const paymentOpen = ref(false)
           </CardContent>
         </Card>
 
-        <Card class="lg:col-span-2" data-testid="revenue-chart">
+        <Card v-if="canFinance" class="lg:col-span-2" data-testid="revenue-chart">
           <CardHeader class="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle>{{ t('dashboard.revenueChart') }}</CardTitle>
             <NativeSelect
@@ -458,6 +464,10 @@ const paymentOpen = ref(false)
     <ClientFormDialog v-model:open="clientOpen" />
     <CommissionFormDialog v-model:open="commissionOpen" />
     <TaskDialog v-model:open="taskOpen" />
-    <TransactionFormDialog v-model:open="paymentOpen" :preset="{ type: 'income' }" />
+    <TransactionFormDialog
+      v-if="canFinance"
+      v-model:open="paymentOpen"
+      :preset="{ type: 'income' }"
+    />
   </div>
 </template>

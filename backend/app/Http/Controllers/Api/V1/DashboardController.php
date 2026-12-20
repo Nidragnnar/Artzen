@@ -6,6 +6,7 @@ use App\Enums\CommissionStatus;
 use App\Enums\TaskColumn;
 use App\Enums\TransactionStatus;
 use App\Enums\TransactionType;
+use App\Enums\WorkspacePermission;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ActivityLogResource;
 use App\Http\Resources\ClientResource;
@@ -33,6 +34,7 @@ class DashboardController extends Controller
         $monthStart = CarbonImmutable::parse($today)->startOfMonth();
         $inTwoWeeks = now($current->workspace()->timezone)->addDays(14)->toDateString();
         $notArchived = fn () => Commission::query()->whereNull('archived_at');
+        $canFinance = $current->can(WorkspacePermission::Finance);
 
         // Quantidade por status (comissões não arquivadas)
         $byStatus = $notArchived()
@@ -62,10 +64,10 @@ class DashboardController extends Controller
                 ->mapWithKeys(fn (CommissionStatus $s) => [$s->value => (int) ($byStatus[$s->value] ?? 0)]),
             'upcoming_deadlines' => CommissionResource::collection($upcoming),
             'recent_clients' => ClientResource::collection(Client::query()->latest()->orderByDesc('id')->limit(5)->get()),
-            // Financeiro do mês corrente e quanto falta receber das comissões
-            'finance_month' => (object) $finance->summary($monthStart->toDateString(), $monthStart->endOfMonth()->toDateString()),
-            'receivable' => (object) $finance->receivable(),
-            'monthly' => $this->monthly($monthStart->subMonths(5), $timezone),
+            // Financeiro do mês corrente e quanto falta receber (null para quem não vê o financeiro)
+            'finance_month' => $canFinance ? (object) $finance->summary($monthStart->toDateString(), $monthStart->endOfMonth()->toDateString()) : null,
+            'receivable' => $canFinance ? (object) $finance->receivable() : null,
+            'monthly' => $this->monthly($monthStart->subMonths(5), $timezone, $canFinance),
             'recent_activity' => ActivityLogResource::collection(ActivityLog::query()->with('actor')->latest()->orderByDesc('id')->limit(10)->get()),
         ]]);
     }
@@ -75,7 +77,7 @@ class DashboardController extends Controller
      *
      * @return list<array{month: string, income: array<string, int>, commissions_created: int, tasks_done: int}>
      */
-    private function monthly(CarbonImmutable $from, string $timezone): array
+    private function monthly(CarbonImmutable $from, string $timezone, bool $withIncome = true): array
     {
         $months = [];
         for ($i = 0; $i < 6; $i++) {
@@ -84,7 +86,7 @@ class DashboardController extends Controller
         }
         $start = $from->toDateString();
 
-        $income = Transaction::query()->toBase()
+        $income = ! $withIncome ? collect() : Transaction::query()->toBase()
             ->selectRaw("to_char(occurred_on, 'YYYY-MM') as month, currency, sum(amount) as total")
             ->where('type', TransactionType::Income->value)
             ->where('status', TransactionStatus::Paid->value)

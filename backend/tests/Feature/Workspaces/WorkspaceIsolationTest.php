@@ -35,7 +35,7 @@ it('responde 404 ao pedir o workspace de outro usuário', function () {
         ->withHeader('X-Workspace-Id', $this->wsBruno->id)
         ->getJson('/api/v1/workspace')
         ->assertNotFound()
-        ->assertJsonPath('code', 'not_found');
+        ->assertJsonPath('code', 'workspace_unavailable');
 });
 
 it('responde 404 para identificador inválido ou inexistente', function (string $id) {

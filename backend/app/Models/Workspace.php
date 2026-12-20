@@ -50,7 +50,7 @@ class Workspace extends Model
         return $this->belongsToMany(User::class, 'workspace_members')
             ->using(WorkspaceMember::class)
             ->as('membership')
-            ->withPivot(['id', 'role'])
+            ->withPivot(['id', 'role', 'permissions', 'created_at'])
             ->withTimestamps();
     }
 

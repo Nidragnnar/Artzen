@@ -9,6 +9,7 @@ import {
   Users,
   Wallet,
 } from '@lucide/vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import {
@@ -25,6 +26,7 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { usePermissions } from '@/composables/usePermissions'
 import NavUser from './NavUser.vue'
 import WorkspaceSwitcher from './WorkspaceSwitcher.vue'
 
@@ -44,6 +46,10 @@ const items = [
   { name: 'settings', label: 'nav.settings', icon: Settings },
 ] as const
 
+const { can } = usePermissions()
+// Financeiro some para quem não tem a permissão
+const visibleItems = computed(() => items.filter((i) => i.name !== 'finance' || can('finance')))
+
 const isActive = (name: string) => (route.meta.nav ?? route.name) === name
 
 function onNavigate() {
@@ -62,7 +68,7 @@ function onNavigate() {
         <SidebarGroupLabel>{{ t('nav.main') }}</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
-            <SidebarMenuItem v-for="item in items" :key="item.name">
+            <SidebarMenuItem v-for="item in visibleItems" :key="item.name">
               <SidebarMenuButton as-child :is-active="isActive(item.name)" :tooltip="t(item.label)">
                 <RouterLink
                   :to="{ name: item.name }"

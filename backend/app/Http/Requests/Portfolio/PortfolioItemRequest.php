@@ -2,11 +2,19 @@
 
 namespace App\Http\Requests\Portfolio;
 
+use App\Enums\WorkspacePermission;
 use App\Rules\WorkspaceImage;
+use App\Support\Workspace\CurrentWorkspace;
 use Illuminate\Foundation\Http\FormRequest;
 
 class PortfolioItemRequest extends FormRequest
 {
+    // Sem a permissão de portfólio, recusa antes de validar
+    public function authorize(CurrentWorkspace $current): bool
+    {
+        return $current->can(WorkspacePermission::Portfolio);
+    }
+
     /**
      * @return array<string, mixed>
      */

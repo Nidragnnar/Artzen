@@ -31,3 +31,21 @@ function planoPro(Workspace $workspace): void
 {
     app(SubscriptionManager::class)->activate($workspace, 'pro', null);
 }
+
+/**
+ * Põe o workspace no plano Studio (equipe liberada).
+ */
+function planoStudio(Workspace $workspace): void
+{
+    app(SubscriptionManager::class)->activate($workspace, 'studio', null);
+}
+
+/**
+ * Coloca o usuário na equipe do workspace com papel e permissões.
+ *
+ * @param  list<string>  $permissions
+ */
+function naEquipe(Workspace $workspace, User $user, string $role = 'member', array $permissions = []): void
+{
+    $workspace->members()->attach($user->id, ['role' => $role, 'permissions' => $permissions]);
+}

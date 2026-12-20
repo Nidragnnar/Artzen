@@ -2,6 +2,7 @@
 
 namespace App\Support\Workspace;
 
+use App\Enums\WorkspacePermission;
 use App\Enums\WorkspaceRole;
 use App\Models\Workspace;
 use LogicException;
@@ -16,10 +17,37 @@ class CurrentWorkspace
 
     private ?WorkspaceRole $role = null;
 
-    public function set(Workspace $workspace, WorkspaceRole $role): void
+    /** @var list<string> */
+    private array $permissions = [];
+
+    /**
+     * @param  list<string>  $permissions
+     */
+    public function set(Workspace $workspace, WorkspaceRole $role, array $permissions = []): void
     {
         $this->workspace = $workspace;
         $this->role = $role;
+        $this->permissions = $permissions;
+    }
+
+    // Permissão do usuário no workspace ativo (dono e administrador têm todas)
+    public function can(WorkspacePermission $permission): bool
+    {
+        if ($this->role === null) {
+            return false;
+        }
+
+        return $this->role->hasAllPermissions() || in_array($permission->value, $this->permissions, true);
+    }
+
+    /**
+     * Permissões efetivas (para a interface esconder o que não pode usar).
+     *
+     * @return list<string>
+     */
+    public function permissions(): array
+    {
+        return array_values(array_filter(WorkspacePermission::values(), fn (string $p) => $this->can(WorkspacePermission::from($p))));
     }
 
     public function has(): bool

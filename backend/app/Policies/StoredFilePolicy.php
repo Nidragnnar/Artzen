@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\WorkspacePermission;
 use App\Models\StoredFile;
 use App\Models\User;
 use App\Support\Workspace\CurrentWorkspace;
@@ -36,7 +37,7 @@ class StoredFilePolicy
 
     public function delete(User $user, StoredFile $file): bool
     {
-        return $this->owns($file);
+        return $this->owns($file) && $this->current->can(WorkspacePermission::Delete);
     }
 
     private function owns(StoredFile $file): bool

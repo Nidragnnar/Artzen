@@ -49,8 +49,7 @@ return [
             'name' => 'Studio',
             'price' => ['amount' => (int) env('PLANS_STUDIO_PRICE_CENTS', 1200), 'currency' => 'USD'],
             'stripe_price' => env('STRIPE_PRICE_STUDIO'),
-            // Equipe (convites e permissões) ainda não existe: o plano aparece como "em breve"
-            'available' => false,
+            'available' => true,
             'limits' => [
                 'active_commissions' => null,
                 'clients' => null,
@@ -58,7 +57,7 @@ return [
                 'portfolio_items' => null,
                 'members' => 5,
             ],
-            'features' => ['client_portal', 'finance_annual', 'portfolio_custom'],
+            'features' => ['client_portal', 'finance_annual', 'portfolio_custom', 'team'],
         ],
     ],
 ];

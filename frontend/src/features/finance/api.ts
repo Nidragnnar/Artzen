@@ -45,9 +45,13 @@ export interface ReportPeriod {
   month?: number
 }
 
-export function useTransactionsQuery(filters: MaybeRefOrGetter<TransactionFilters>) {
+export function useTransactionsQuery(
+  filters: MaybeRefOrGetter<TransactionFilters>,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
   const ws = useWorkspaceKey()
   return useQuery({
+    enabled: computed(() => toValue(enabled)),
     queryKey: computed(() => ['transactions', ws.value, 'list', toValue(filters)]),
     queryFn: async () =>
       (

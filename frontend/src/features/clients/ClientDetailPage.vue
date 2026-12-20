@@ -18,6 +18,7 @@ import CommissionListItem from '@/features/commissions/CommissionListItem.vue'
 import LinkedFiles from '@/features/files/LinkedFiles.vue'
 import { useTransactionsQuery } from '@/features/finance/api'
 import TransactionTable from '@/features/finance/TransactionTable.vue'
+import { usePermissions } from '@/composables/usePermissions'
 import { useSessionStore } from '@/stores/session'
 import { ApiError } from '@/services/http'
 import { formatDate } from '@/utils/format'
@@ -40,12 +41,16 @@ const commissions = useCommissionsQuery(() => ({
 const activity = useClientActivityQuery(() => props.id)
 // Pagamentos recebidos e a receber do cliente (despesas não entram)
 const paymentsPage = ref(1)
-const payments = useTransactionsQuery(() => ({
-  client_id: props.id,
-  type: 'income' as const,
-  page: paymentsPage.value,
-  per_page: 10,
-}))
+const { canFinance, canDelete } = usePermissions()
+const payments = useTransactionsQuery(
+  () => ({
+    client_id: props.id,
+    type: 'income' as const,
+    page: paymentsPage.value,
+    per_page: 10,
+  }),
+  canFinance,
+)
 
 const notFound = computed(() => error.value instanceof ApiError && error.value.status === 404)
 
@@ -110,6 +115,7 @@ const details = computed(() => {
           {{ t('common.edit') }}
         </Button>
         <Button
+          v-if="canDelete"
           variant="outline"
           class="text-destructive"
           :aria-label="t('common.delete')"
@@ -176,7 +182,7 @@ const details = computed(() => {
           </CardContent>
         </Card>
 
-        <Card class="lg:col-span-2" data-testid="client-payments">
+        <Card v-if="canFinance" class="lg:col-span-2" data-testid="client-payments">
           <CardHeader>
             <CardTitle>{{ t('finance.clientPayments') }}</CardTitle>
           </CardHeader>

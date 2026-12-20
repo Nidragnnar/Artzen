@@ -10,6 +10,8 @@ use App\Models\StoredFile;
 use App\Models\Subscription;
 use App\Models\Task;
 use App\Models\Transaction;
+use App\Models\WorkspaceInvitation;
+use App\Models\WorkspaceMember;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -27,6 +29,8 @@ class ActivityLogger
         StoredFile::class => 'file',
         PortfolioProfile::class => 'portfolio',
         Subscription::class => 'subscription',
+        WorkspaceInvitation::class => 'invitation',
+        WorkspaceMember::class => 'member',
     ];
 
     private const TEXT_FIELDS = ['notes', 'internal_notes', 'description', 'references'];

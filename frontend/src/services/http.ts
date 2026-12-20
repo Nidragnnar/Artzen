@@ -66,6 +66,13 @@ export function setPlanLimitHandler(handler: (error: ApiError) => void) {
   planLimitHandler = handler
 }
 
+// Acesso mudou no servidor (removido da equipe ou permissões alteradas): a sessão se atualiza
+let accessChangedHandler: (error: ApiError) => void = () => {}
+
+export function setAccessChangedHandler(handler: (error: ApiError) => void) {
+  accessChangedHandler = handler
+}
+
 // Workspace ativo vai no cabeçalho; o backend confere se o usuário é membro
 http.interceptors.request.use((config) => {
   const workspaceId = workspaceIdResolver()
@@ -92,6 +99,8 @@ http.interceptors.response.use(
 
     if (apiError.status === 401) unauthorizedHandler(apiError)
     if (apiError.isPlanLimit) planLimitHandler(apiError)
+    if (apiError.code === 'workspace_unavailable' || apiError.code === 'forbidden')
+      accessChangedHandler(apiError)
 
     return Promise.reject(apiError)
   },

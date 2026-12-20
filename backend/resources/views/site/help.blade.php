@@ -39,6 +39,7 @@
                 <li><a href="#portfolio">{{ __('Portfólio') }}</a></li>
                 <li><a href="#portal">{{ __('Links para clientes') }}</a></li>
                 <li><a href="#planos">{{ __('Planos e limites') }}</a></li>
+                <li><a href="#equipe">{{ __('Equipe') }}</a></li>
             </ol>
         </nav>
 
@@ -106,6 +107,15 @@
                 <ul style="margin-top: 16px">
                     <li>{{ __('Veja seu plano e quanto já usou no menu da sua conta, em "Plano e uso".') }}</li>
                     <li>{{ __('Ao atingir um limite, o Artzen avisa e nada é apagado. Ao voltar do Pro para o Free, tudo continua lá; os limites valem só para coisas novas.') }}</li>
+                </ul>
+            </section>
+
+            <section id="equipe">
+                <h2>{{ __('Equipe (plano Studio)') }}</h2>
+                <ul>
+                    <li>{{ __('Em "Equipe", no menu da sua conta, convide pessoas pelo e-mail. O convite vale por 7 dias e só funciona com a conta daquele e-mail.') }}</li>
+                    <li>{{ __('Administradores podem tudo. Integrantes trabalham em clientes, comissões, tarefas e arquivos; financeiro, portfólio e exclusões dependem das permissões que você liberar.') }}</li>
+                    <li>{{ __('Remover alguém tira o acesso na hora, sem apagar nada do que a pessoa fez. Quem participa de mais de um estúdio troca entre eles no topo do menu.') }}</li>
                 </ul>
             </section>
         </article>

@@ -15,7 +15,7 @@ it('lista os planos publicamente, com preços em centavos', function () {
     $this->getJson('/api/v1/plans')->assertOk()
         ->assertJsonPath('data.0.code', 'free')
         ->assertJsonPath('data.1.price.amount', 500)
-        ->assertJsonPath('data.2.available', false);
+        ->assertJsonPath('data.2.available', true);
 });
 
 it('mostra o plano Free, o uso e o teste grátis disponível', function () {

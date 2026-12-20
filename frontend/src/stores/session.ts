@@ -1,7 +1,12 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { authApi, type LoginInput, type RegisterInput } from '@/services/auth'
-import { ApiError, setUnauthorizedHandler, setWorkspaceIdResolver } from '@/services/http'
+import {
+  ApiError,
+  setAccessChangedHandler,
+  setUnauthorizedHandler,
+  setWorkspaceIdResolver,
+} from '@/services/http'
 import { queryClient } from '@/services/query-client'
 import type { SessionPayload, User, Workspace } from '@/types/api'
 
@@ -106,6 +111,38 @@ export const useSessionStore = defineStore('session', () => {
     if (status.value === 'authenticated') clear()
   })
 
+  // Aviso para a interface: o workspace ativo deixou de estar disponível
+  const workspaceLost = ref(false)
+
+  // Relê workspaces, papéis e permissões (uma vez por vez)
+  let refreshing: Promise<void> | null = null
+  function refresh(): Promise<void> {
+    if (status.value !== 'authenticated') return Promise.resolve()
+    refreshing ??= authApi
+      .me()
+      .then(apply)
+      .catch(() => {})
+      .finally(() => {
+        refreshing = null
+      })
+    return refreshing
+  }
+
+  // Removido da equipe ou permissões mudaram: atualiza e, se sumiu, troca de workspace
+  setAccessChangedHandler((error) => {
+    const before = currentWorkspace.value?.id
+    void refresh().then(() => {
+      if (error.code === 'workspace_unavailable' && before && currentWorkspace.value?.id !== before)
+        workspaceLost.value = true
+    })
+  })
+
+  // Entrou em outro workspace (convite aceito): adiciona e passa a usar
+  function addWorkspace(workspace: Workspace) {
+    if (!workspaces.value.some((w) => w.id === workspace.id)) workspaces.value.push(workspace)
+    selectWorkspace(workspace.id)
+  }
+
   return {
     status,
     loggingOut,
@@ -119,5 +156,8 @@ export const useSessionStore = defineStore('session', () => {
     logout,
     selectWorkspace,
     updateWorkspace,
+    refresh,
+    addWorkspace,
+    workspaceLost,
   }
 })

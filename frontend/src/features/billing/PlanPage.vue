@@ -91,7 +91,13 @@ async function onPortal() {
 }
 
 const tz = computed(() => session.currentWorkspace?.timezone)
-const LIMITS: LimitKey[] = ['active_commissions', 'clients', 'storage_mb', 'portfolio_items']
+const LIMITS: LimitKey[] = [
+  'active_commissions',
+  'clients',
+  'storage_mb',
+  'portfolio_items',
+  'members',
+]
 
 const status = computed(() => {
   const sub = billing.data.value?.subscription

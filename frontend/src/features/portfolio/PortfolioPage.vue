@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import FileThumb from '@/features/files/FileThumb.vue'
+import { usePermissions } from '@/composables/usePermissions'
 import { useSessionStore } from '@/stores/session'
 import type { PortfolioItem } from '@/types/api'
 import { notifyError } from '@/utils/notify'
@@ -19,6 +20,8 @@ import PortfolioProfileForm from './PortfolioProfileForm.vue'
 
 const { t } = useI18n()
 const session = useSessionStore()
+// Sem a permissão de portfólio: só olha
+const { canPortfolio } = usePermissions()
 const profile = usePortfolioQuery()
 const items = usePortfolioItemsQuery()
 const reorder = useReorderItemsMutation()
@@ -64,7 +67,7 @@ async function move(index: number, delta: -1 | 1) {
           {{ t('portfolio.openPublic') }}
         </a>
       </Button>
-      <Button data-testid="new-portfolio-item" @click="edit(null)">
+      <Button v-if="canPortfolio" data-testid="new-portfolio-item" @click="edit(null)">
         <Plus />
         {{ t('portfolio.newItem') }}
       </Button>
@@ -89,7 +92,7 @@ async function move(index: number, delta: -1 | 1) {
           :title="t('portfolio.emptyTitle')"
           :description="t('portfolio.emptyText')"
         >
-          <Button size="sm" @click="edit(null)">
+          <Button v-if="canPortfolio" size="sm" @click="edit(null)">
             <Plus />
             {{ t('portfolio.newItem') }}
           </Button>
@@ -109,6 +112,7 @@ async function move(index: number, delta: -1 | 1) {
               type="button"
               class="block w-full text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               :aria-label="t('portfolio.editItem', { name: item.title })"
+              :disabled="!canPortfolio"
               @click="edit(item)"
             >
               <FileThumb v-if="item.cover" :file="item.cover" />
@@ -138,7 +142,7 @@ async function move(index: number, delta: -1 | 1) {
                   {{ t('portfolio.private') }}
                 </Badge>
               </div>
-              <div class="flex justify-end gap-1">
+              <div v-if="canPortfolio" class="flex justify-end gap-1">
                 <Button
                   size="icon-sm"
                   variant="ghost"
@@ -166,6 +170,13 @@ async function move(index: number, delta: -1 | 1) {
       <div class="grid content-start gap-4">
         <Skeleton v-if="profile.isPending.value" class="h-96 w-full" />
         <QueryError v-else-if="profile.isError.value" @retry="profile.refetch()" />
+        <p
+          v-else-if="!canPortfolio"
+          class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground"
+          data-testid="portfolio-readonly"
+        >
+          {{ t('portfolio.readOnly') }}
+        </p>
         <PortfolioProfileForm
           v-else
           :profile="profile.data.value?.data ?? null"

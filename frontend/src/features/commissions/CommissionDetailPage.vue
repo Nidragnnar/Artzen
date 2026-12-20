@@ -36,6 +36,7 @@ import ActivityList from '@/features/activity/ActivityList.vue'
 import { useTasksQuery } from '@/features/work-queue/api'
 import TaskDialog from '@/features/work-queue/TaskDialog.vue'
 import { ApiError } from '@/services/http'
+import { usePermissions } from '@/composables/usePermissions'
 import { useSessionStore } from '@/stores/session'
 import type { CommissionStatus } from '@/types/api'
 import { formatDate, formatDay, formatMoney } from '@/utils/format'
@@ -73,6 +74,7 @@ const remove = useDeleteCommissionMutation()
 
 const editOpen = ref(false)
 const deleteOpen = ref(false)
+const { canFinance, canDelete } = usePermissions()
 const taskOpen = ref(false)
 
 async function onChangeStatus(status: CommissionStatus) {
@@ -207,8 +209,8 @@ const details = computed(() => {
               <Archive />
               {{ t('commissions.archive') }}
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem class="text-destructive" @select="deleteOpen = true">
+            <DropdownMenuSeparator v-if="canDelete" />
+            <DropdownMenuItem v-if="canDelete" class="text-destructive" @select="deleteOpen = true">
               <Trash2 />
               {{ t('common.delete') }}
             </DropdownMenuItem>
@@ -307,7 +309,7 @@ const details = computed(() => {
         </div>
 
         <div class="grid min-w-0 content-start gap-4">
-          <CommissionPayments :commission="commission" />
+          <CommissionPayments v-if="canFinance" :commission="commission" />
           <LinkedFiles :commission-id="commission.id" upload />
           <ShareLinksCard :commission-id="commission.id" :time-zone="timeZone" />
           <Card>

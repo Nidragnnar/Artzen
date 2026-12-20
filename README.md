@@ -39,6 +39,10 @@ Parar: `docker compose down`. Apagar também os dados locais: `docker compose do
 
 Para cobrar o Pro com cartão, siga [docs/stripe.md](docs/stripe.md): chave de teste no `backend/.env`, `php artisan billing:stripe-setup` e `docker compose --profile stripe up -d stripe` para os webhooks.
 
+## Equipe (plano Studio)
+
+Em **Equipe** (menu da conta), dono e administradores convidam pessoas por e-mail e escolhem papel e permissões. No ambiente local os e-mails ficam no Mailpit: http://localhost:8025. Detalhes no [ADR 0013](docs/adr/0013-equipe-e-permissoes.md).
+
 ## Ativar um plano manualmente
 
 Sem Stripe (ou para casos especiais, como Pix), depois de receber o pagamento:

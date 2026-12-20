@@ -2,6 +2,7 @@
 import { Download, Trash2 } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { usePermissions } from '@/composables/usePermissions'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import ConfirmDialog from '@/components/shared/ConfirmDialog.vue'
@@ -31,6 +32,7 @@ import FileThumb from './FileThumb.vue'
 // Prévia, dados e organização de um arquivo (nome, comissão, cliente, tags)
 const props = defineProps<{ file: StoredFile | null }>()
 const open = defineModel<boolean>('open', { required: true })
+const { canDelete } = usePermissions()
 const { t } = useI18n()
 const session = useSessionStore()
 const clients = useClientOptionsQuery()
@@ -212,7 +214,7 @@ async function onDelete() {
               {{ t('files.download') }}
             </a>
           </Button>
-          <Button variant="ghost" class="text-destructive" @click="askDelete">
+          <Button v-if="canDelete" variant="ghost" class="text-destructive" @click="askDelete">
             <Trash2 />
             {{ t('common.delete') }}
           </Button>

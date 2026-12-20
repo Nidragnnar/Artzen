@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @property-read WorkspaceMember $membership vínculo com o workspace consultado (via Workspace::members)
+ */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -42,7 +45,7 @@ class User extends Authenticatable
         return $this->belongsToMany(Workspace::class, 'workspace_members')
             ->using(WorkspaceMember::class)
             ->as('membership')
-            ->withPivot(['id', 'role'])
+            ->withPivot(['id', 'role', 'permissions', 'created_at'])
             ->withTimestamps()
             ->orderBy('workspace_members.created_at');
     }

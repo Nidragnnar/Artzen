@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
  * Vínculo usuário ↔ workspace, com o papel do usuário.
  *
  * @property WorkspaceRole $role
+ * @property list<string> $permissions
+ * @property string $workspace_id
+ * @property string $user_id
  */
 class WorkspaceMember extends Pivot
 {
@@ -25,6 +28,7 @@ class WorkspaceMember extends Pivot
     {
         return [
             'role' => WorkspaceRole::class,
+            'permissions' => 'array',
         ];
     }
 }

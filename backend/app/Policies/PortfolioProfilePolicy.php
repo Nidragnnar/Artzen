@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\WorkspacePermission;
 use App\Models\PortfolioProfile;
 use App\Models\User;
 use App\Support\Workspace\CurrentWorkspace;
@@ -21,7 +22,7 @@ class PortfolioProfilePolicy
 
     public function create(User $user): bool
     {
-        return $this->current->has();
+        return $this->current->has() && $this->current->can(WorkspacePermission::Portfolio);
     }
 
     public function view(User $user, PortfolioProfile $portfolioProfile): bool
@@ -31,12 +32,12 @@ class PortfolioProfilePolicy
 
     public function update(User $user, PortfolioProfile $portfolioProfile): bool
     {
-        return $this->owns($portfolioProfile);
+        return $this->owns($portfolioProfile) && $this->current->can(WorkspacePermission::Portfolio);
     }
 
     public function delete(User $user, PortfolioProfile $portfolioProfile): bool
     {
-        return $this->owns($portfolioProfile);
+        return $this->owns($portfolioProfile) && $this->current->can(WorkspacePermission::Portfolio);
     }
 
     private function owns(PortfolioProfile $portfolioProfile): bool

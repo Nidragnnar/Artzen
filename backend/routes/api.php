@@ -9,11 +9,13 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\PortalController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\ShareLinkController;
 use App\Http\Controllers\Api\V1\SubtaskController;
 use App\Http\Controllers\Api\V1\TaskController;
+use App\Http\Controllers\Api\V1\TeamController;
 use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use App\Http\Controllers\Webhooks\StripeWebhookController;
@@ -40,6 +42,12 @@ Route::prefix('auth')->name('auth.')->group(function () {
 
 // Webhook do Stripe: sem sessão; a assinatura do evento é a credencial
 Route::post('/webhooks/stripe', StripeWebhookController::class)->middleware('throttle:public')->name('webhooks.stripe');
+
+// Convite para a equipe: ver é público (o token é a credencial); aceitar pede login
+Route::prefix('invitations/{token}')->name('invitations.')->where(['token' => '[A-Za-z0-9]{48}'])->group(function () {
+    Route::get('/', [InvitationController::class, 'show'])->middleware('throttle:portal')->name('show');
+    Route::post('/accept', [InvitationController::class, 'accept'])->middleware('auth:sanctum')->name('accept');
+});
 
 // Catálogo de planos (público)
 Route::get('/plans', [BillingController::class, 'plans'])->name('plans');
@@ -73,6 +81,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
         Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
         Route::post('/billing/portal', [BillingController::class, 'portal'])->name('billing.portal');
+
+        // Equipe (plano Studio)
+        Route::get('/team', [TeamController::class, 'index'])->name('team.index');
+        Route::post('/team/invitations', [TeamController::class, 'invite'])->name('team.invite');
+        Route::delete('/team/invitations/{invitation}', [TeamController::class, 'revoke'])->whereUuid('invitation')->name('team.revoke');
+        Route::patch('/team/members/{member}', [TeamController::class, 'update'])->whereUuid('member')->name('team.update');
+        Route::delete('/team/members/{member}', [TeamController::class, 'remove'])->whereUuid('member')->name('team.remove');
+        Route::post('/team/leave', [TeamController::class, 'leave'])->name('team.leave');
 
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 

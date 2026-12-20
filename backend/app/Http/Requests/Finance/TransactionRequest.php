@@ -5,6 +5,7 @@ namespace App\Http\Requests\Finance;
 use App\Enums\Currency;
 use App\Enums\TransactionStatus;
 use App\Enums\TransactionType;
+use App\Enums\WorkspacePermission;
 use App\Models\Commission;
 use App\Support\Workspace\CurrentWorkspace;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -15,6 +16,12 @@ use Illuminate\Validation\Validator;
 // Criar (POST) e editar (PUT/PATCH) receita ou despesa
 class TransactionRequest extends FormRequest
 {
+    // Sem a permissão, recusa antes de validar (não revela as regras do formulário)
+    public function authorize(CurrentWorkspace $current): bool
+    {
+        return $current->can(WorkspacePermission::Finance);
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */

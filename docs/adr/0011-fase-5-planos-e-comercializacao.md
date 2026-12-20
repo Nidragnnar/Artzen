@@ -15,7 +15,7 @@ A especificação pede planos Free/Pro/Studio com limites e preços configuráve
 6. **Erro padronizado:** `403` com `code` `plan_limit` ou `plan_feature` e `plan: {key, limit}`. O app mostra um aviso com o botão "Ver planos" (também sobre janelas abertas).
 7. **Recursos do Pro aplicados de fato:** link de acompanhamento (criação), relatório anual e banner do portfólio (mais o rodapé sem a marca Artzen). Links já criados continuam funcionando até expirar ou ser revogados.
 8. **Cobrança sem gateway:** teste grátis do Pro pelo app (uma vez por workspace, sem cartão) e ativação manual pelo comando `php artisan plans:set <slug|id> <pro|studio|free> [--months=N] [--ref=...]`. O `SubscriptionManager` (`activate`/`cancel`) é o ponto onde um webhook do Stripe entraria; a coluna `provider` já aceita `stripe`.
-9. **Studio "em breve":** aparece com preço, mas sem como assinar, porque equipe (convites e permissões) ainda não existe.
+9. **Studio "em breve":** aparece com preço, mas sem como assinar, porque equipe (convites e permissões) ainda não existe. *Superada pelo [ADR 0013](0013-equipe-e-permissoes.md): o Studio passou a disponível com equipe e permissões.*
 10. **Página inicial (`/`) e guia (`/ajuda`) em HTML do servidor**, como o portfólio (ADR 0010): bons para busca e prévia de link, sem JavaScript. Quem já está logado é levado ao painel, que passou de `/` para `/dashboard`.
 11. **Lista do que cada plano oferece gerada dos limites** (`PlanHighlights`): mudar um limite na configuração muda a página inicial, a ajuda e a tela de planos.
 12. **Primeiros passos calculados dos dados reais** (cliente, comissão, lançamento, arquivo, portfólio publicado). Só o dono ou um administrador esconde a lista.

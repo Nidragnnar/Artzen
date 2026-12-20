@@ -77,14 +77,15 @@ function assinaturaStripe(array $extra = []): array
 }
 
 it('abre o checkout do Pro e mostra os planos pagáveis', function () {
-    $this->getJson('/api/v1/billing')->assertJsonPath('data.stripe.plans', ['pro'])->assertJsonPath('data.stripe.portal', false);
+    $this->getJson('/api/v1/billing')->assertJsonPath('data.stripe.plans', ['pro', 'studio'])->assertJsonPath('data.stripe.portal', false);
 
     $this->postJson('/api/v1/billing/checkout', ['plan' => 'pro'])
         ->assertOk()->assertJsonPath('data.url', 'https://checkout.stripe.com/c/pay/cs_test_1');
     expect($this->gateway->calls[0])->toMatchArray(['plan' => 'pro', 'priceId' => 'price_pro', 'returnUrl' => 'http://localhost:8080/settings/plan']);
 
-    // Studio está "em breve"; Free não se paga
-    $this->postJson('/api/v1/billing/checkout', ['plan' => 'studio'])->assertUnprocessable();
+    // Studio também se assina; Free não se paga
+    $this->postJson('/api/v1/billing/checkout', ['plan' => 'studio'])->assertOk();
+    expect($this->gateway->calls[1])->toMatchArray(['plan' => 'studio', 'priceId' => 'price_studio']);
     $this->postJson('/api/v1/billing/checkout', ['plan' => 'free'])->assertUnprocessable();
 });
 

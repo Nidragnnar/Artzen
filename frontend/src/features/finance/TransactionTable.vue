@@ -2,6 +2,7 @@
 import { ArrowDownLeft, ArrowUpRight, MoreHorizontal, Pencil, Trash2 } from '@lucide/vue'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { usePermissions } from '@/composables/usePermissions'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import ConfirmDialog from '@/components/shared/ConfirmDialog.vue'
@@ -27,6 +28,7 @@ const remove = useDeleteTransactionMutation()
 const editing = ref<Transaction | null>(null)
 const editOpen = ref(false)
 const deleting = ref<Transaction | null>(null)
+const { canDelete } = usePermissions()
 const deleteOpen = ref(false)
 
 function edit(tr: Transaction) {
@@ -114,7 +116,7 @@ async function onDelete() {
             <Pencil />
             {{ t('common.edit') }}
           </DropdownMenuItem>
-          <DropdownMenuItem class="text-destructive" @select="askDelete(tr)">
+          <DropdownMenuItem v-if="canDelete" class="text-destructive" @select="askDelete(tr)">
             <Trash2 />
             {{ t('common.delete') }}
           </DropdownMenuItem>

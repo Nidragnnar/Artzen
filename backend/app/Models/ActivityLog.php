@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\WorkspacePermission;
 use App\Models\Concerns\BelongsToWorkspace;
+use App\Support\Workspace\CurrentWorkspace;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,6 +26,17 @@ class ActivityLog extends Model
     public const UPDATED_AT = null;
 
     protected $guarded = ['id'];
+
+    protected static function booted(): void
+    {
+        // Sem a permissão de financeiro, lançamentos não aparecem no histórico
+        static::addGlobalScope('finance', function (Builder $query) {
+            $current = app(CurrentWorkspace::class);
+            if ($current->has() && ! $current->can(WorkspacePermission::Finance)) {
+                $query->where('subject_type', '!=', 'transaction');
+            }
+        });
+    }
 
     protected function casts(): array
     {

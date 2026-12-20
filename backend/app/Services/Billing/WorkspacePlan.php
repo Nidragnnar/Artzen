@@ -9,6 +9,7 @@ use App\Models\PortfolioItem;
 use App\Models\StoredFile;
 use App\Models\Subscription;
 use App\Models\Workspace;
+use App\Models\WorkspaceInvitation;
 use App\Services\Activity\ActivityLogger;
 use App\Support\Workspace\CurrentWorkspace;
 use Illuminate\Support\Facades\DB;
@@ -99,7 +100,7 @@ class WorkspacePlan
             'clients' => $this->used($workspace, 'clients'),
             'storage_mb' => $this->used($workspace, 'storage_mb'),
             'portfolio_items' => $this->used($workspace, 'portfolio_items'),
-            'members' => $workspace->members()->count(),
+            'members' => $this->used($workspace, 'members'),
         ];
     }
 
@@ -123,7 +124,12 @@ class WorkspacePlan
             'clients' => $ws(Client::query())->count(),
             'storage_mb' => (int) $ws(StoredFile::query())->sum('size_bytes'),
             'portfolio_items' => $ws(PortfolioItem::query())->count(),
-            'members' => $workspace->members()->count(),
+            // Convites em aberto reservam a vaga
+            'members' => $workspace->members()->count() + WorkspaceInvitation::query()
+                ->where('workspace_id', $workspace->id)
+                ->whereNull('accepted_at')->whereNull('revoked_at')
+                ->where('expires_at', '>', now())
+                ->count(),
             default => 0,
         };
     }

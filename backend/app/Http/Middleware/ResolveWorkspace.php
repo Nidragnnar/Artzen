@@ -5,10 +5,10 @@ namespace App\Http\Middleware;
 use App\Models\User;
 use App\Support\Workspace\CurrentWorkspace;
 use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Define o workspace ativo a partir do cabeçalho X-Workspace-Id.
@@ -31,15 +31,27 @@ class ResolveWorkspace
 
         if ($requestedId !== null && $requestedId !== '') {
             if (! Str::isUuid($requestedId)) {
-                throw new NotFoundHttpException;
+                return $this->unavailable();
             }
             $query->where('workspaces.id', $requestedId);
         }
 
-        $workspace = $query->first() ?? throw new NotFoundHttpException;
+        $workspace = $query->first();
+        if ($workspace === null) {
+            return $this->unavailable();
+        }
 
-        $this->current->set($workspace, $workspace->membership->role);
+        $this->current->set($workspace, $workspace->membership->role, $workspace->membership->permissions ?? []);
 
         return $next($request);
+    }
+
+    // Mesmo 404 para "não existe" e "não é seu"; o código próprio faz a interface trocar de workspace
+    private function unavailable(): JsonResponse
+    {
+        return response()->json([
+            'message' => __('Workspace não encontrado.'),
+            'code' => 'workspace_unavailable',
+        ], 404);
     }
 }

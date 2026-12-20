@@ -50,9 +50,53 @@ export interface Workspace {
   default_currency: Currency
   timezone: string
   role?: WorkspaceRole
+  // Permissões efetivas do usuário neste workspace (dono e administrador têm todas)
+  permissions?: WorkspacePermission[]
   members_count?: number
   plan: { code: string; name: string }
   created_at: string
+}
+
+export type WorkspacePermission = 'finance' | 'portfolio' | 'delete'
+
+export interface TeamMember {
+  id: string
+  name: string
+  email: string
+  role: WorkspaceRole
+  permissions: WorkspacePermission[]
+  joined_at: string | null
+  is_me: boolean
+}
+
+export interface TeamInvitation {
+  id: string
+  email: string
+  role: Exclude<WorkspaceRole, 'owner'>
+  permissions: WorkspacePermission[]
+  invited_by: string | null
+  expires_at: string
+  created_at: string
+  // Só na resposta de criação: link completo e se o e-mail saiu
+  url?: string
+  email_sent?: boolean
+}
+
+export interface Team {
+  members: TeamMember[]
+  invitations: TeamInvitation[]
+  can_manage: boolean
+  my_role: WorkspaceRole
+  feature: boolean
+  limit: number | null
+}
+
+export interface InvitationPreview {
+  workspace: string
+  invited_by: string | null
+  email: string
+  role: Exclude<WorkspaceRole, 'owner'>
+  expires_at: string
 }
 
 export interface SessionPayload {
@@ -307,8 +351,9 @@ export interface Dashboard {
   upcoming_deadlines: Commission[]
   recent_clients: Client[]
   recent_activity: ActivityLog[]
-  finance_month: Partial<Record<Currency, FinanceTotals>>
-  receivable: Partial<Record<Currency, number>>
+  // null para quem não tem a permissão de financeiro
+  finance_month: Partial<Record<Currency, FinanceTotals>> | null
+  receivable: Partial<Record<Currency, number>> | null
   monthly: DashboardMonth[]
 }
 
@@ -403,7 +448,7 @@ export interface PortalView {
 
 // Planos e assinatura (Fase 5)
 export type PlanCode = 'free' | 'pro' | 'studio'
-export type PlanFeature = 'client_portal' | 'finance_annual' | 'portfolio_custom'
+export type PlanFeature = 'client_portal' | 'finance_annual' | 'portfolio_custom' | 'team'
 export type LimitKey =
   'active_commissions' | 'clients' | 'storage_mb' | 'portfolio_items' | 'members'
 

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\WorkspacePermission;
 use App\Models\Client;
 use App\Models\User;
 use App\Support\Workspace\CurrentWorkspace;
@@ -36,7 +37,7 @@ class ClientPolicy
 
     public function delete(User $user, Client $client): bool
     {
-        return $this->owns($client);
+        return $this->owns($client) && $this->current->can(WorkspacePermission::Delete);
     }
 
     private function owns(Client $client): bool

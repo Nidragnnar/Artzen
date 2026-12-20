@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { Gem, UsersRound } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -22,6 +24,32 @@ function onThemeChange(value: unknown) {
     </div>
 
     <WorkspaceSettingsForm />
+
+    <!-- Atalhos: equipe e plano têm página própria -->
+    <div class="grid gap-4 sm:grid-cols-2">
+      <RouterLink :to="{ name: 'team' }" class="group" data-testid="settings-team">
+        <Card class="h-full gap-1 py-4 transition-colors group-hover:border-primary/40">
+          <CardHeader class="px-4">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <UsersRound class="size-4" aria-hidden="true" />
+              {{ t('team.title') }}
+            </CardTitle>
+            <CardDescription>{{ t('team.subtitle') }}</CardDescription>
+          </CardHeader>
+        </Card>
+      </RouterLink>
+      <RouterLink :to="{ name: 'plan' }" class="group">
+        <Card class="h-full gap-1 py-4 transition-colors group-hover:border-primary/40">
+          <CardHeader class="px-4">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <Gem class="size-4" aria-hidden="true" />
+              {{ t('billing.title') }}
+            </CardTitle>
+            <CardDescription>{{ t('billing.subtitle') }}</CardDescription>
+          </CardHeader>
+        </Card>
+      </RouterLink>
+    </div>
 
     <Card>
       <CardHeader>

@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Portfolio;
 
+use App\Enums\WorkspacePermission;
 use App\Models\PortfolioProfile;
 use App\Rules\WorkspaceImage;
+use App\Support\Workspace\CurrentWorkspace;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,6 +16,12 @@ class PortfolioProfileRequest extends FormRequest
         if (is_string($this->input('slug'))) {
             $this->merge(['slug' => mb_strtolower(trim($this->input('slug'), " \t\n@"))]);
         }
+    }
+
+    // Sem a permissão de portfólio, recusa antes de validar
+    public function authorize(CurrentWorkspace $current): bool
+    {
+        return $current->can(WorkspacePermission::Portfolio);
     }
 
     /**
