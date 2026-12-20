@@ -1,6 +1,6 @@
 # ADR 0011 — Fase 5: planos, limites, assinaturas e páginas públicas
 
-Data: 2026-12-20. Status: aceita (algumas decisões aguardam validação; ver "A validar").
+Data: 2026-12-20. Status: aceita. Decisões validadas pelo dono do produto em 2026-12-20.
 
 ## Contexto
 A especificação pede planos Free/Pro/Studio com limites e preços configuráveis, assinaturas, onboarding, landing page e documentação pública. Também diz: "Não implementar cobrança recorrente na primeira etapa. Preparar a arquitetura para integração futura com Stripe."
@@ -21,7 +21,7 @@ A especificação pede planos Free/Pro/Studio com limites e preços configuráve
 12. **Primeiros passos calculados dos dados reais** (cliente, comissão, lançamento, arquivo, portfólio publicado). Só o dono ou um administrador esconde a lista.
 13. **Limite de pedidos da API configurável** (`AUTH_API_PER_MINUTE`, padrão 120). O ambiente local usa 600 porque os testes ponta a ponta rodam em paralelo pelo mesmo IP.
 
-## A validar com o dono do produto
+## Validadas pelo dono do produto (2026-12-20)
 - "Estatísticas" do Pro: os gráficos da Visão geral continuam no Free. Restringir tiraria valor do plano gratuito; fica como decisão comercial.
 - Limites do Free que a especificação não fixou: 500 MB de arquivos e 12 trabalhos no portfólio. Pro: 10 GB. Studio: 50 GB e 5 integrantes.
 - Teste grátis de 14 dias (`PLANS_TRIAL_DAYS`; 0 desliga).

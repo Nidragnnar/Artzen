@@ -49,4 +49,3 @@ Antes dos testes, fiz backup do banco; depois restaurei e limpei do armazenament
 - Studio: convites de equipe e permissões.
 - Termos de uso e política de privacidade (precisam de revisão jurídica).
 - Exclusão e exportação de conta pelo próprio usuário (LGPD).
-- Itens em "A validar" no ADR 0011.
