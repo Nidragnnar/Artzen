@@ -68,6 +68,8 @@
     <main>
         @yield('content')
     </main>
-    <footer class="wrap">{{ __('Portfólio feito com') }} <a href="/">Artzen</a></footer>
+    @if ($branding ?? true)
+        <footer class="wrap">{{ __('Portfólio feito com') }} <a href="/">Artzen</a></footer>
+    @endif
 </body>
 </html>

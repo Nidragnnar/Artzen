@@ -17,6 +17,8 @@ beforeEach(function () {
         'client_id' => $this->cliente->id, 'title' => 'Sprite do herói', 'price_amount' => 50000,
         'internal_notes' => 'cliente chato, cobrar adiantado', 'delivery_info' => 'Entrega por e-mail em PNG.',
     ]);
+    // Links de acompanhamento são do plano Pro
+    planoPro($this->wsAna);
     $this->actingAs($this->ana)->withHeader('X-Workspace-Id', $this->wsAna->id);
 });
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronsUpDown, LogOut, Moon, Settings, Sun } from '@lucide/vue'
+import { ChevronsUpDown, CircleHelp, Gem, LogOut, Moon, Settings, Sun } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -83,6 +83,10 @@ async function logout() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
+            <DropdownMenuItem data-testid="nav-plan" @select="router.push({ name: 'plan' })">
+              <Gem />
+              {{ t('nav.plan') }}
+            </DropdownMenuItem>
             <DropdownMenuItem @select="router.push({ name: 'settings' })">
               <Settings />
               {{ t('nav.settings') }}
@@ -94,6 +98,13 @@ async function logout() {
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
+          <!-- Guia público, servido pelo backend -->
+          <DropdownMenuItem as-child>
+            <a href="/ajuda" target="_blank" rel="noopener">
+              <CircleHelp />
+              {{ t('nav.help') }}
+            </a>
+          </DropdownMenuItem>
           <DropdownMenuItem data-testid="logout" @select="logout">
             <LogOut />
             {{ t('auth.logout.action') }}

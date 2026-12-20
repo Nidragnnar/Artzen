@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\CommissionController;
 use App\Http\Controllers\Api\V1\CommissionUpdateController;
@@ -36,6 +37,9 @@ Route::prefix('auth')->name('auth.')->group(function () {
     });
 });
 
+// Catálogo de planos (público)
+Route::get('/plans', [BillingController::class, 'plans'])->name('plans');
+
 // Portal do cliente: sem login, o token do link é a credencial
 Route::prefix('portal/{token}')->name('portal.')->where(['token' => '[A-Za-z0-9]{48}'])->middleware('throttle:portal')->group(function () {
     Route::get('/', [PortalController::class, 'show'])->name('show');
@@ -56,6 +60,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('workspace')->group(function () {
         Route::get('/workspace', [WorkspaceController::class, 'show'])->name('workspace.show');
         Route::patch('/workspace', [WorkspaceController::class, 'update'])->name('workspace.update');
+        Route::get('/onboarding', [WorkspaceController::class, 'onboarding'])->name('onboarding.show');
+        Route::post('/onboarding/dismiss', [WorkspaceController::class, 'dismissOnboarding'])->name('onboarding.dismiss');
+
+        // Plano e assinatura
+        Route::get('/billing', [BillingController::class, 'show'])->name('billing.show');
+        Route::post('/billing/trial', [BillingController::class, 'trial'])->name('billing.trial');
+        Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
 
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 

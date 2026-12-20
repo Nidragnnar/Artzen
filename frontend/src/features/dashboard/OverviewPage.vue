@@ -28,6 +28,8 @@ import { STATUSES } from '@/features/commissions/constants'
 import StatusBadge from '@/features/commissions/StatusBadge.vue'
 import TransactionFormDialog from '@/features/finance/TransactionFormDialog.vue'
 import TaskDialog from '@/features/work-queue/TaskDialog.vue'
+import { useOnboardingQuery } from '@/features/billing/api'
+import OnboardingCard from '@/features/onboarding/OnboardingCard.vue'
 import { useCurrentWorkspaceQuery } from '@/features/workspace/api'
 import { useSessionStore } from '@/stores/session'
 import type { Currency } from '@/types/api'
@@ -88,6 +90,14 @@ const kpis = computed(() => {
 })
 
 const statusMax = computed(() => Math.max(1, ...Object.values(dash.value?.status_counts ?? {})))
+// Primeiros passos: some quando tudo foi feito ou quando o dono esconde
+const onboarding = useOnboardingQuery()
+const showOnboarding = computed(
+  () =>
+    !!onboarding.data.value && !onboarding.data.value.dismissed && !onboarding.data.value.completed,
+)
+const canManage = computed(() => ['owner', 'admin'].includes(session.currentWorkspace?.role ?? ''))
+
 const isEmpty = computed(
   () => !!dash.value && dash.value.clients_count === 0 && dash.value.active_commissions === 0,
 )
@@ -185,6 +195,13 @@ const paymentOpen = ref(false)
       </div>
     </div>
 
+    <!-- Primeiros passos no topo: é o que importa para quem acabou de chegar -->
+    <OnboardingCard
+      v-if="showOnboarding && onboarding.data.value"
+      :onboarding="onboarding.data.value"
+      :can-dismiss="canManage"
+    />
+
     <QueryError v-if="isError" @retry="refetch()" />
 
     <div v-else-if="isPending" class="grid grid-cols-2 gap-4 lg:grid-cols-5" aria-busy="true">
@@ -263,8 +280,8 @@ const paymentOpen = ref(false)
         </RouterLink>
       </div>
 
-      <!-- Estúdio vazio: orienta o primeiro passo -->
-      <Card v-if="isEmpty" class="items-center gap-3 p-8 text-center">
+      <!-- Estúdio vazio sem a lista de primeiros passos: orienta o começo -->
+      <Card v-if="isEmpty && !showOnboarding" class="items-center gap-3 p-8 text-center">
         <div class="flex size-12 items-center justify-center rounded-full bg-secondary">
           <Inbox class="size-5 text-muted-foreground" />
         </div>

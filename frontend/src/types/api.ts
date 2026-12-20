@@ -5,6 +5,8 @@ export interface ApiErrorBody {
   message: string
   code: string
   errors?: Record<string, string[]>
+  // Só em plan_limit / plan_feature: qual limite ou recurso barrou a ação
+  plan?: { key: string; limit: number | null }
 }
 
 export interface ApiResponse<T> {
@@ -397,4 +399,46 @@ export interface PortalView {
   }>
   files: PortalFile[]
   link: { expires_at: string | null }
+}
+
+// Planos e assinatura (Fase 5)
+export type PlanCode = 'free' | 'pro' | 'studio'
+export type PlanFeature = 'client_portal' | 'finance_annual' | 'portfolio_custom'
+export type LimitKey =
+  'active_commissions' | 'clients' | 'storage_mb' | 'portfolio_items' | 'members'
+
+export interface Plan {
+  code: PlanCode
+  name: string
+  price: { amount: number; currency: Currency }
+  available: boolean
+  limits: Record<LimitKey, number | null>
+  features: PlanFeature[]
+  // Texto pronto do servidor, gerado dos limites configurados
+  highlights: string[]
+}
+
+export interface Billing {
+  plan: Plan
+  subscription: {
+    id: string
+    plan: PlanCode
+    status: 'trialing' | 'active'
+    provider: 'trial' | 'manual' | 'stripe'
+    started_at: string
+    current_period_end: string | null
+  } | null
+  // Armazenamento em bytes; o resto em unidades
+  usage: Record<LimitKey, number>
+  trial: { available: boolean; days: number; plan: PlanCode }
+  contact: string | null
+  can_manage: boolean
+}
+
+export type OnboardingStepKey = 'client' | 'commission' | 'payment' | 'file' | 'portfolio'
+
+export interface Onboarding {
+  dismissed: boolean
+  completed: boolean
+  steps: { key: OnboardingStepKey; done: boolean }[]
 }

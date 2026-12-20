@@ -2,6 +2,7 @@
 
 namespace App\Support\Api;
 
+use App\Exceptions\PlanLimitException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -26,6 +27,15 @@ class ApiExceptionRenderer
     {
         if (! $request->is('api/*')) {
             return null;
+        }
+
+        // Limite do plano: mensagem própria e qual limite foi atingido (o app oferece ver os planos)
+        if ($e instanceof PlanLimitException) {
+            return new JsonResponse([
+                'message' => $e->getMessage(),
+                'code' => $e->kind === 'limit' ? 'plan_limit' : 'plan_feature',
+                'plan' => ['key' => $e->key, 'limit' => $e->limit],
+            ], 403);
         }
 
         [$status, $code] = self::classify($e);

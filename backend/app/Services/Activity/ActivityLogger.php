@@ -7,6 +7,7 @@ use App\Models\Client;
 use App\Models\Commission;
 use App\Models\PortfolioProfile;
 use App\Models\StoredFile;
+use App\Models\Subscription;
 use App\Models\Task;
 use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,7 @@ class ActivityLogger
         Transaction::class => 'transaction',
         StoredFile::class => 'file',
         PortfolioProfile::class => 'portfolio',
+        Subscription::class => 'subscription',
     ];
 
     private const TEXT_FIELDS = ['notes', 'internal_notes', 'description', 'references'];

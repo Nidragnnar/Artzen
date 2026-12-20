@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\Billing\SubscriptionManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,4 +22,12 @@ function artista(string $nome = 'Ana'): array
     $workspace = Workspace::factory()->create(['owner_id' => $user->id, 'name' => "Estúdio $nome"]);
 
     return [$user, $workspace];
+}
+
+/**
+ * Põe o workspace no plano Pro (assinatura manual, sem fim).
+ */
+function planoPro(Workspace $workspace): void
+{
+    app(SubscriptionManager::class)->activate($workspace, 'pro', null);
 }

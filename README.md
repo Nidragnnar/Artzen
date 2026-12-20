@@ -2,7 +2,7 @@
 
 Plataforma para artistas digitais gerenciarem clientes, comissões, prazos, finanças, arquivos e portfólio.
 
-> Fase atual: **4 — Portfólio e portal do cliente** (concluída: página pública em /@nome, links de acompanhamento, atualizações e arquivos liberados ao cliente). Veja [docs/00-arquitetura-e-plano-fase-0.md](docs/00-arquitetura-e-plano-fase-0.md), as decisões em [docs/adr/](docs/adr/) e os relatórios em [docs/relatorios/](docs/relatorios/).
+> Fase atual: **5 — Comercialização** (concluída: planos e limites, teste grátis do Pro, ativação manual de planos, primeiros passos, página inicial e guia em /ajuda). Veja [docs/00-arquitetura-e-plano-fase-0.md](docs/00-arquitetura-e-plano-fase-0.md), as decisões em [docs/adr/](docs/adr/) e os relatórios em [docs/relatorios/](docs/relatorios/).
 
 ## Estrutura
 
@@ -34,6 +34,16 @@ Depois abra **http://localhost:8080** e crie uma conta. A tela de status fica em
 | PostgreSQL | `localhost:5432` (usuário/senha `artzen`) |
 
 Parar: `docker compose down`. Apagar também os dados locais: `docker compose down -v`.
+
+## Ativar um plano manualmente
+
+Enquanto não há pagamento online, depois de receber o pagamento:
+
+```powershell
+docker compose exec php php artisan plans:set <slug-do-estudio> pro --months=1 --ref="pix 20/12"
+```
+
+Use `free` no lugar de `pro` para encerrar. O teste grátis de 14 dias o próprio artista inicia em Plano e uso.
 
 ## Testes e qualidade
 

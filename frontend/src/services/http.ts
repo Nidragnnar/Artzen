@@ -6,6 +6,7 @@ export class ApiError extends Error {
   readonly status: number
   readonly code: string
   readonly errors: Record<string, string[]>
+  readonly plan: ApiErrorBody['plan'] | null
 
   constructor(status: number, body: Partial<ApiErrorBody>) {
     super(body.message || 'Erro inesperado.')
@@ -13,6 +14,12 @@ export class ApiError extends Error {
     this.status = status
     this.code = body.code || (status === 0 ? 'network_error' : 'unknown_error')
     this.errors = body.errors || {}
+    this.plan = body.plan ?? null
+  }
+
+  // Ação barrada pelo plano (limite ou recurso do Pro)
+  get isPlanLimit(): boolean {
+    return this.code === 'plan_limit' || this.code === 'plan_feature'
   }
 }
 
@@ -45,6 +52,7 @@ export async function ensureCsrfCookie() {
 // Ganchos definidos pela sessão (evita dependência circular com o store)
 let workspaceIdResolver: () => string | null = () => null
 let unauthorizedHandler: (error: ApiError) => void = () => {}
+let planLimitHandler: (error: ApiError) => void = () => {}
 
 export function setWorkspaceIdResolver(resolver: () => string | null) {
   workspaceIdResolver = resolver
@@ -52,6 +60,10 @@ export function setWorkspaceIdResolver(resolver: () => string | null) {
 
 export function setUnauthorizedHandler(handler: (error: ApiError) => void) {
   unauthorizedHandler = handler
+}
+
+export function setPlanLimitHandler(handler: (error: ApiError) => void) {
+  planLimitHandler = handler
 }
 
 // Workspace ativo vai no cabeçalho; o backend confere se o usuário é membro
@@ -79,6 +91,7 @@ http.interceptors.response.use(
     }
 
     if (apiError.status === 401) unauthorizedHandler(apiError)
+    if (apiError.isPlanLimit) planLimitHandler(apiError)
 
     return Promise.reject(apiError)
   },

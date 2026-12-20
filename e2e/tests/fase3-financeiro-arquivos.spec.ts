@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { cadastrar, emailUnico } from './helpers'
+import { cadastrar, emailUnico, testarPro } from './helpers'
 
 // Fase 3: pagamento parcial e completo de uma comissão, despesa, relatório e biblioteca de arquivos
 
@@ -101,7 +101,11 @@ test('pagamentos, financeiro e arquivos de ponta a ponta', async ({ page }, test
   await expect(page.getByTestId('transactions').getByRole('listitem')).toHaveCount(1)
   await page.screenshot({ path: testInfo.outputPath('financeiro.png'), fullPage: true })
 
-  // Relatório anual
+  // Relatório anual: no Free mostra o convite; com o teste do Pro, o relatório
+  await page.getByRole('tab', { name: 'Anual' }).click()
+  await expect(page.locator('[data-upsell="finance_annual"]')).toBeVisible()
+  await testarPro(page)
+  await page.goto('/finance')
   await page.getByRole('tab', { name: 'Anual' }).click()
   await expect(page.getByTestId('year-table').getByRole('row')).toHaveCount(13)
   await expect(page.getByTestId('year-table')).toContainText('R$ 430,00')
@@ -129,7 +133,7 @@ test('pagamentos, financeiro e arquivos de ponta a ponta', async ({ page }, test
   await expect(page.getByText('Nenhum arquivo encontrado com esses filtros.')).toBeVisible()
 
   // Visão geral com receita real do mês
-  await page.goto('/')
+  await page.goto('/dashboard')
   await expect(page.getByTestId('kpi-revenue').getByTestId('kpi-value')).toHaveText('R$ 500,00')
   await expect(page.getByTestId('revenue-chart')).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('visao-geral.png'), fullPage: true })

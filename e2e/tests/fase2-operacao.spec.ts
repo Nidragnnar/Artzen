@@ -75,7 +75,7 @@ test('fluxo do artista de ponta a ponta', async ({ page, isMobile }, testInfo) =
   await page.screenshot({ path: testInfo.outputPath('kanban.png'), fullPage: true })
 
   // Visão geral com números do banco
-  await page.goto('/')
+  await page.goto('/dashboard')
   await expect(page.getByTestId('kpi-active').getByTestId('kpi-value')).toHaveText('1')
   await expect(page.getByTestId('kpi-clients').getByTestId('kpi-value')).toHaveText('1')
   await expect(page.getByTestId('kpi-tasks').getByTestId('kpi-value')).toHaveText('1')

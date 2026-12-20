@@ -2,6 +2,8 @@
 import { ImagePlus, Plus, X } from '@lucide/vue'
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
+import { usePlanFeature } from '@/features/billing/api'
 import { toast } from 'vue-sonner'
 import FormField from '@/components/shared/FormField.vue'
 import { Button } from '@/components/ui/button'
@@ -30,6 +32,7 @@ const name = ref('')
 const bio = ref('')
 const avatar = ref<StoredFile | null>(null)
 const banner = ref<StoredFile | null>(null)
+const bannerAllowed = usePlanFeature('portfolio_custom')
 const links = ref<SocialLink[]>([])
 const published = ref(false)
 const errors = ref<Record<string, string>>({})
@@ -161,6 +164,8 @@ async function onSubmit() {
               type="button"
               class="flex h-20 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border text-muted-foreground hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               :aria-label="t('portfolio.profile.chooseBanner')"
+              :disabled="!bannerAllowed"
+              :class="{ 'cursor-not-allowed opacity-60 hover:border-border': !bannerAllowed }"
               @click="choose('banner')"
             >
               <img
@@ -179,6 +184,15 @@ async function onSubmit() {
             >
               {{ t('portfolio.profile.remove') }}
             </button>
+            <!-- Banner é do Pro: no Free, aponta para os planos -->
+            <RouterLink
+              v-if="!bannerAllowed"
+              :to="{ name: 'plan' }"
+              class="text-xs text-primary-text hover:underline"
+              data-upsell="portfolio_custom"
+            >
+              {{ t('billing.proOnly') }}
+            </RouterLink>
           </div>
         </div>
         <p

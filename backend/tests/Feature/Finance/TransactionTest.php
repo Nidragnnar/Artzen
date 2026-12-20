@@ -126,6 +126,7 @@ it('relatório mensal e anual separados por moeda, sem somar BRL com USD', funct
         ->assertJsonPath('data.summary.BRL', ['income_paid' => 10000, 'income_pending' => 4000, 'expense_paid' => 2500, 'expense_pending' => 0, 'profit' => 7500])
         ->assertJsonPath('data.summary.USD.income_paid', 700);
 
+    planoPro($this->wsAna); // relatório anual é do Pro
     $ano = $this->getJson('/api/v1/finance/report?period=year&year=2026')->assertOk();
     expect($ano->json('data.summary.BRL.income_paid'))->toBe(15000)
         ->and($ano->json('data.months.2.totals.BRL.income'))->toBe(5000)

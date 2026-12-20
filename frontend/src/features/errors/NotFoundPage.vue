@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
       <p class="mt-2 text-sm text-muted-foreground">{{ $t('errors.notFoundText') }}</p>
     </div>
     <Button as-child>
-      <RouterLink to="/">{{ $t('common.backHome') }}</RouterLink>
+      <RouterLink :to="{ name: 'overview' }">{{ $t('common.backHome') }}</RouterLink>
     </Button>
   </main>
 </template>

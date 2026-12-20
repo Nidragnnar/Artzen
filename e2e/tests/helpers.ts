@@ -17,5 +17,13 @@ export async function cadastrar(page: Page, nome: string, email: string, estudio
   if (estudio) await page.getByLabel(/Nome do estúdio/).fill(estudio)
   await page.getByRole('button', { name: 'Criar conta' }).click()
   // Primeira visita após subir o ambiente pode demorar (Vite compila sob demanda)
-  await expect(page).toHaveURL('/', { timeout: 15_000 })
+  await expect(page).toHaveURL('/dashboard', { timeout: 15_000 })
+}
+
+// Liga o teste grátis do Pro pela tela de planos (link do cliente e relatório anual são do Pro)
+export async function testarPro(page: Page) {
+  await page.goto('/settings/plan')
+  await page.getByTestId('start-trial').click()
+  await expect(page.getByText('Teste grátis do Pro iniciado. Aproveite!')).toBeVisible()
+  await expect(page.getByTestId('current-plan')).toContainText('Pro')
 }

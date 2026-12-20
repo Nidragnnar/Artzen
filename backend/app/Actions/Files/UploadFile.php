@@ -5,6 +5,7 @@ namespace App\Actions\Files;
 use App\Models\Commission;
 use App\Models\StoredFile;
 use App\Services\Activity\ActivityLogger;
+use App\Services\Billing\WorkspacePlan;
 use App\Services\Files\FileInspector;
 use App\Support\Workspace\CurrentWorkspace;
 use Illuminate\Http\UploadedFile;
@@ -24,6 +25,7 @@ class UploadFile
         private SyncFileTags $tags,
         private ActivityLogger $activity,
         private CurrentWorkspace $current,
+        private WorkspacePlan $plan,
     ) {}
 
     /**
@@ -36,6 +38,9 @@ class UploadFile
             throw ValidationException::withMessages(['file' => __('O conteúdo do arquivo não corresponde a um formato aceito.')]);
         }
 
+        // Antes de enviar ao armazenamento: não gasta espaço com o que vai ser recusado
+        DB::transaction(fn () => $this->plan->check('storage_mb', (int) $upload->getSize()));
+
         $id = (string) Str::uuid7();
         $disk = config('files.disk');
         $path = "workspaces/{$this->current->id()}/files/$id.{$info['extension']}";
@@ -46,6 +51,8 @@ class UploadFile
 
         try {
             return DB::transaction(function () use ($upload, $data, $info, $id, $disk, $path) {
+                // De novo, com a trava: dois envios ao mesmo tempo não passam do limite
+                $this->plan->check('storage_mb', (int) $upload->getSize());
                 $commissionId = $data['commission_id'] ?? null;
                 $file = new StoredFile([
                     'original_name' => mb_substr($upload->getClientOriginalName(), 0, 200),

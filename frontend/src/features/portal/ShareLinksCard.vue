@@ -11,6 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { usePlanFeature } from '@/features/billing/api'
+import PlanUpsell from '@/features/billing/PlanUpsell.vue'
 import type { ShareLink } from '@/types/api'
 import { formatDate, formatDateTime } from '@/utils/format'
 import { notifyError } from '@/utils/notify'
@@ -21,6 +23,8 @@ const props = defineProps<{ commissionId: string; timeZone?: string; disabled?: 
 const { t } = useI18n()
 const links = useShareLinksQuery(() => props.commissionId)
 const create = useCreateShareLinkMutation()
+// Criar link é do Pro; os já criados continuam listados (e podem ser revogados)
+const allowed = usePlanFeature('client_portal')
 const revoke = useRevokeShareLinkMutation()
 
 const EXPIRY = [7, 30, 90, 365] as const
@@ -91,7 +95,8 @@ function state(link: ShareLink): 'active' | 'revoked' | 'expired' {
       <CardDescription>{{ t('portal.links.description') }}</CardDescription>
     </CardHeader>
     <CardContent class="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <form v-if="!disabled" class="grid gap-3" @submit.prevent="onCreate">
+      <PlanUpsell v-if="!disabled && !allowed" feature="client_portal" />
+      <form v-else-if="!disabled" class="grid gap-3" @submit.prevent="onCreate">
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <FormField id="link-label" :label="t('portal.links.label')" optional>
             <Input

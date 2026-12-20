@@ -5,6 +5,7 @@ namespace App\Actions\Portal;
 use App\Models\Commission;
 use App\Models\CommissionShareLink;
 use App\Services\Activity\ActivityLogger;
+use App\Services\Billing\WorkspacePlan;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -12,13 +13,14 @@ use Illuminate\Support\Facades\DB;
  */
 class CreateShareLink
 {
-    public function __construct(private ActivityLogger $activity) {}
+    public function __construct(private ActivityLogger $activity, private WorkspacePlan $plan) {}
 
     /**
      * @return array{0: CommissionShareLink, 1: string}
      */
     public function handle(Commission $commission, ?string $label, ?int $days): array
     {
+        $this->plan->requireCurrent('client_portal');
         $token = CommissionShareLink::newToken();
 
         $link = DB::transaction(function () use ($commission, $label, $days, $token) {

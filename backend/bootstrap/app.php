@@ -17,8 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api/v1',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        // Portfólio público (/@slug): HTML do servidor, sem sessão
-        then: fn () => Route::middleware(['throttle:public', SubstituteBindings::class])->group(base_path('routes/public.php')),
+        then: function () {
+            // Portfólio público (/@slug): HTML do servidor, sem sessão
+            Route::middleware(['throttle:public', SubstituteBindings::class])->group(base_path('routes/public.php'));
+            // Página inicial e ajuda: HTML do servidor, com sessão só para saber se já está logado
+            Route::middleware(['web', 'throttle:public'])->group(base_path('routes/site.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // SPA na mesma origem: cookie de sessão + CSRF do Sanctum (ADR 0005)

@@ -3,6 +3,8 @@ import { ChevronLeft, ChevronRight, Plus, Search, Wallet } from '@lucide/vue'
 import { refDebounced } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { usePlanFeature } from '@/features/billing/api'
+import PlanUpsell from '@/features/billing/PlanUpsell.vue'
 import BarChart from '@/components/shared/BarChart.vue'
 import EmptyState from '@/components/shared/EmptyState.vue'
 import PageHeader from '@/components/shared/PageHeader.vue'
@@ -61,11 +63,17 @@ const range = computed(() => {
   return { from: `${ym}-01`, to: `${ym}-${pad(last)}` }
 })
 
-const report = useFinanceReportQuery(() => ({
-  period: period.value,
-  year: year.value,
-  ...(period.value === 'month' ? { month: month.value } : {}),
-}))
+// Relatório anual é do Pro: no Free nem consulta (mostra o convite no lugar)
+const annualAllowed = usePlanFeature('finance_annual')
+const reportBlocked = computed(() => period.value === 'year' && !annualAllowed.value)
+const report = useFinanceReportQuery(
+  () => ({
+    period: period.value,
+    year: year.value,
+    ...(period.value === 'month' ? { month: month.value } : {}),
+  }),
+  () => !reportBlocked.value,
+)
 
 // Moedas com movimento; sem nenhuma, mostra a padrão zerada
 const currencies = computed<Currency[]>(() => {
@@ -197,7 +205,8 @@ function create(kind: TransactionType) {
       <Button variant="ghost" size="sm" @click="goToday">{{ t('finance.period.current') }}</Button>
     </div>
 
-    <QueryError v-if="report.isError.value" @retry="report.refetch()" />
+    <PlanUpsell v-if="reportBlocked" feature="finance_annual" />
+    <QueryError v-else-if="report.isError.value" @retry="report.refetch()" />
     <div
       v-else-if="report.isPending.value"
       class="grid grid-cols-2 gap-4 lg:grid-cols-5"

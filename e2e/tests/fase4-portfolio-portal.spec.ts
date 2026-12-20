@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type TestInfo } from '@playwright/test'
-import { cadastrar, emailUnico } from './helpers'
+import { cadastrar, emailUnico, testarPro } from './helpers'
 
 // Fase 4: portal do cliente (link seguro, só o liberado) e portfólio público em /@slug
 
@@ -22,6 +22,7 @@ test('portal do cliente mostra só o que foi liberado e o link pode ser revogado
   browser,
 }, testInfo) => {
   await cadastrar(page, 'Júlia Sprites', emailUnico('portal'))
+  await testarPro(page) // links de acompanhamento são do Pro
 
   await page.goto('/clients')
   await page.getByRole('button', { name: 'Novo cliente' }).first().click()

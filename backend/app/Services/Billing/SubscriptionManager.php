@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Services\Billing;
+
+use App\Models\Subscription;
+use App\Models\User;
+use App\Models\Workspace;
+use App\Services\Activity\ActivityLogger;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Inicia, ativa e encerra assinaturas. Sem gateway na primeira versão:
+ * teste grátis pelo app e ativação manual pelo comando plans:set.
+ * Um provedor de cobrança futuro (ex.: Stripe) chama activate() e cancel() pelo webhook.
+ */
+class SubscriptionManager
+{
+    public function __construct(
+        private PlanCatalog $catalog,
+        private WorkspacePlan $plans,
+        private ActivityLogger $activity,
+    ) {}
+
+    public function startTrial(Workspace $workspace, ?User $by): Subscription
+    {
+        return DB::transaction(function () use ($workspace, $by) {
+            DB::table('workspaces')->where('id', $workspace->id)->lockForUpdate()->first();
+            if (! $this->plans->trialAvailable($workspace)) {
+                throw ValidationException::withMessages(['plan' => __('plans.trial_unavailable')]);
+            }
+
+            $plan = (string) config('plans.trial_plan');
+            $now = CarbonImmutable::now();
+
+            return $this->create($workspace, $plan, 'trialing', 'trial', null, $now, $now->addDays((int) config('plans.trial_days')), $by, 0);
+        });
+    }
+
+    /**
+     * Assinatura paga: encerra a vigente e abre a nova. Sem fim = até cancelar.
+     */
+    public function activate(Workspace $workspace, string $plan, ?CarbonImmutable $until, string $provider = 'manual', ?string $ref = null, ?User $by = null): Subscription
+    {
+        if (! $this->catalog->exists($plan) || $plan === $this->catalog->default()) {
+            throw new \InvalidArgumentException("Plano inválido para assinatura: $plan");
+        }
+
+        return DB::transaction(function () use ($workspace, $plan, $until, $provider, $ref, $by) {
+            DB::table('workspaces')->where('id', $workspace->id)->lockForUpdate()->first();
+            $this->endCurrent($workspace, 'canceled');
+
+            return $this->create($workspace, $plan, 'active', $provider, $ref, CarbonImmutable::now(), $until, $by);
+        });
+    }
+
+    /**
+     * Cancela a vigente: o workspace volta ao plano padrão na hora (dados ficam).
+     */
+    public function cancel(Workspace $workspace, ?User $by = null): void
+    {
+        DB::transaction(function () use ($workspace) {
+            DB::table('workspaces')->where('id', $workspace->id)->lockForUpdate()->first();
+            if (! $this->endCurrent($workspace, 'canceled')) {
+                throw ValidationException::withMessages(['plan' => __('plans.nothing_to_cancel')]);
+            }
+        });
+    }
+
+    private function endCurrent(Workspace $workspace, string $status): bool
+    {
+        $current = $this->plans->subscription($workspace);
+        if ($current === null) {
+            return false;
+        }
+
+        $current->forceFill(['status' => $status, 'ended_at' => now()])->save();
+        $this->activity->log('plan.canceled', $current, ['plan' => $current->plan]);
+
+        return true;
+    }
+
+    private function create(Workspace $workspace, string $plan, string $status, string $provider, ?string $ref, CarbonImmutable $start, ?CarbonImmutable $end, ?User $by, ?int $price = null): Subscription
+    {
+        $catalog = $this->catalog->get($plan);
+        $subscription = new Subscription;
+        $subscription->forceFill([
+            'workspace_id' => $workspace->id,
+            'plan' => $plan,
+            'status' => $status,
+            'provider' => $provider,
+            'provider_ref' => $ref,
+            // Preço da época, para histórico; teste grátis não cobra
+            'price_amount' => $price ?? $catalog['price']['amount'],
+            'currency' => $catalog['price']['currency'],
+            'started_at' => $start,
+            'current_period_end' => $end,
+            'created_by' => $by?->id,
+        ])->save();
+
+        $this->activity->log($status === 'trialing' ? 'plan.trial_started' : 'plan.activated', $subscription, [
+            'plan' => $plan,
+            'until' => $end?->toIso8601ZuluString(),
+        ]);
+
+        return $subscription;
+    }
+}

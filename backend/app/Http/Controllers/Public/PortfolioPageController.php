@@ -77,6 +77,9 @@ class PortfolioPageController extends Controller
      */
     private function page(string $view, array $data): Response
     {
+        // Plano Free mostra "feito com Artzen" no rodapé
+        $data['branding'] = ! $this->portfolio->isCustom($data['profile']);
+
         return response()->view($view, $data)->withHeaders([
             // Sempre confere com o servidor: despublicar tira a página do ar na hora
             'Cache-Control' => 'no-cache',

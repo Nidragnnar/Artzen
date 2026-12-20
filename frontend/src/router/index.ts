@@ -20,8 +20,10 @@ export const router = createRouter({
       component: () => import('@/layouts/AppLayout.vue'),
       meta: { requiresAuth: true },
       children: [
+        // "/" é a página inicial pública (servidor); dentro do app, leva ao painel
+        { path: '', redirect: { name: 'overview' } },
         {
-          path: '',
+          path: 'dashboard',
           name: 'overview',
           component: () => import('@/features/dashboard/OverviewPage.vue'),
           meta: { title: 'nav.overview' },
@@ -75,6 +77,12 @@ export const router = createRouter({
           name: 'files',
           component: () => import('@/features/files/FilesPage.vue'),
           meta: { title: 'nav.files' },
+        },
+        {
+          path: 'settings/plan',
+          name: 'plan',
+          component: () => import('@/features/billing/PlanPage.vue'),
+          meta: { title: 'billing.title', nav: 'settings' },
         },
         {
           path: 'settings',

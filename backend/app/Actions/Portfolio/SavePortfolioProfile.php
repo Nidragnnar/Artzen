@@ -4,6 +4,7 @@ namespace App\Actions\Portfolio;
 
 use App\Models\PortfolioProfile;
 use App\Services\Activity\ActivityLogger;
+use App\Services\Billing\WorkspacePlan;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\DB;
  */
 class SavePortfolioProfile
 {
-    public function __construct(private ActivityLogger $activity) {}
+    public function __construct(private ActivityLogger $activity, private WorkspacePlan $plan) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -21,7 +22,11 @@ class SavePortfolioProfile
         return DB::transaction(function () use ($data) {
             $profile = PortfolioProfile::query()->firstOrNew();
             $wasPublished = $profile->exists && $profile->is_published;
-            $profile->fill($data)->save();
+            $profile->fill($data);
+            if ($profile->isDirty('banner_file_id') && $profile->banner_file_id !== null) {
+                $this->plan->requireCurrent('portfolio_custom');
+            }
+            $profile->save();
 
             if ($profile->is_published !== $wasPublished) {
                 $this->activity->log($profile->is_published ? 'portfolio.published' : 'portfolio.unpublished', $profile, [

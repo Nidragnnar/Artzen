@@ -44,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(config('auth.api_per_minute'))
             ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
 
         // Páginas públicas do portfólio e portal do cliente (sem login): por IP

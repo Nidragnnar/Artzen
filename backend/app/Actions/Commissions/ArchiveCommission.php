@@ -4,6 +4,7 @@ namespace App\Actions\Commissions;
 
 use App\Models\Commission;
 use App\Services\Activity\ActivityLogger;
+use App\Services\Billing\WorkspacePlan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -13,7 +14,7 @@ use Illuminate\Validation\ValidationException;
  */
 class ArchiveCommission
 {
-    public function __construct(private ActivityLogger $activity) {}
+    public function __construct(private ActivityLogger $activity, private WorkspacePlan $plan) {}
 
     public function archive(Commission $commission): Commission
     {
@@ -38,6 +39,10 @@ class ArchiveCommission
         }
 
         return DB::transaction(function () use ($commission, $archived) {
+            // Desarquivar uma concluída volta a contar como ativa
+            if (! $archived && $commission->status->isActive()) {
+                $this->plan->check('active_commissions');
+            }
             $commission->archived_at = $archived ? now() : null;
             $commission->save();
             $this->activity->log($archived ? 'commission.archived' : 'commission.unarchived', $commission, ['title' => $commission->title]);

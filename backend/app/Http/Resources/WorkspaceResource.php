@@ -3,6 +3,8 @@
 namespace App\Http\Resources;
 
 use App\Models\Workspace;
+use App\Services\Billing\PlanCatalog;
+use App\Services\Billing\WorkspacePlan;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,7 +18,7 @@ class WorkspaceResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $plan = (string) config('plans.default');
+        $plan = app(WorkspacePlan::class)->code($this->resource);
 
         return [
             'id' => $this->id,
@@ -27,7 +29,7 @@ class WorkspaceResource extends JsonResource
             // Papel do usuário autenticado neste workspace
             'role' => $this->whenPivotLoadedAs('membership', 'workspace_members', fn () => $this->membership->role->value),
             'members_count' => $this->whenCounted('members'),
-            'plan' => ['code' => $plan, 'name' => config("plans.names.$plan")],
+            'plan' => ['code' => $plan, 'name' => app(PlanCatalog::class)->get($plan)['name']],
             'created_at' => $this->created_at?->toIso8601ZuluString(),
         ];
     }

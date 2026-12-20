@@ -3,6 +3,7 @@
 use App\Models\PortfolioItem;
 use App\Models\PortfolioProfile;
 use App\Models\StoredFile;
+use App\Services\Billing\SubscriptionManager;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -90,6 +91,7 @@ it('isola o portfólio entre workspaces', function () {
 });
 
 it('página pública mostra só trabalhos públicos e tem prévia de link', function () {
+    planoPro($this->wsAna); // banner é do Pro
     $capa = imagem($this->wsAna);
     $privada = imagem($this->wsAna);
     perfil(['banner_file_id' => $capa->id])->assertOk();
@@ -133,4 +135,20 @@ it('ao apagar o arquivo, ele sai do portfólio', function () {
 
     expect($item->refresh()->cover_file_id)->toBeNull()
         ->and(PortfolioProfile::first()->avatar_file_id)->toBeNull();
+});
+
+it('no Free o banner não sai na página pública e o rodapé mostra a marca', function () {
+    $capa = imagem($this->wsAna);
+    perfil(['banner_file_id' => $capa->id])->assertForbidden()->assertJsonPath('code', 'plan_feature');
+
+    // Banner salvo no Pro continua guardado, mas some ao voltar para o Free
+    planoPro($this->wsAna);
+    perfil(['banner_file_id' => $capa->id])->assertOk();
+    $html = $this->get('/@ana-pixel')->assertOk()->getContent();
+    expect($html)->toContain('class="banner"')->not->toContain('Portfólio feito com');
+
+    app(SubscriptionManager::class)->cancel($this->wsAna);
+    $html = $this->get('/@ana-pixel')->assertOk()->getContent();
+    expect($html)->not->toContain('class="banner"')->toContain('Portfólio feito com');
+    $this->get("/@ana-pixel/imagens/{$capa->id}")->assertNotFound();
 });

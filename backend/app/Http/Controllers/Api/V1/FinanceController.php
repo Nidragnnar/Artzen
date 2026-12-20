@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
+use App\Services\Billing\WorkspacePlan;
 use App\Services\Finance\FinanceReport;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class FinanceController extends Controller
 {
-    public function report(Request $request, FinanceReport $report): JsonResponse
+    public function report(Request $request, FinanceReport $report, WorkspacePlan $plans): JsonResponse
     {
         Gate::authorize('viewAny', Transaction::class);
 
@@ -24,6 +25,10 @@ class FinanceController extends Controller
             'year' => ['required', 'integer', 'min:2000', 'max:2100'],
             'month' => ['required_if:period,month', 'integer', 'min:1', 'max:12'],
         ]);
+
+        if ($data['period'] === 'year') {
+            $plans->requireCurrent('finance_annual');
+        }
 
         $year = (int) $data['year'];
         if ($data['period'] === 'month') {

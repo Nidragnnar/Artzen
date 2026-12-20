@@ -7,9 +7,12 @@ use App\Http\Requests\Workspaces\UpdateWorkspaceRequest;
 use App\Http\Resources\WorkspaceResource;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\Onboarding\OnboardingChecklist;
 use App\Support\Workspace\CurrentWorkspace;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 class WorkspaceController extends Controller
 {
@@ -40,6 +43,26 @@ class WorkspaceController extends Controller
         $current->workspace()->update($request->validated());
 
         return new WorkspaceResource($this->loadForResponse($current));
+    }
+
+    /**
+     * Primeiros passos do estúdio (calculados dos dados reais).
+     */
+    public function onboarding(CurrentWorkspace $current, OnboardingChecklist $checklist): JsonResponse
+    {
+        return response()->json(['data' => $checklist->for($current->workspace())]);
+    }
+
+    /**
+     * Esconde a lista de primeiros passos (dono ou administrador).
+     */
+    public function dismissOnboarding(CurrentWorkspace $current): JsonResponse
+    {
+        $workspace = $current->workspace();
+        Gate::authorize('update', $workspace);
+        $workspace->forceFill(['onboarding_dismissed_at' => now()])->save();
+
+        return response()->json(status: 204);
     }
 
     // Recarrega com o vínculo do usuário (papel) e a contagem de membros

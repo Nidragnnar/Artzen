@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Currency;
 use App\Enums\WorkspaceRole;
+use Carbon\CarbonImmutable;
 use Database\Factories\WorkspaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property Currency $default_currency
+ * @property ?CarbonImmutable $onboarding_dismissed_at
  * @property-read WorkspaceMember $membership vínculo do usuário consultado (via User::workspaces)
  */
 #[Fillable(['name', 'default_currency', 'timezone'])]
@@ -27,6 +29,7 @@ class Workspace extends Model
     {
         return [
             'default_currency' => Currency::class,
+            'onboarding_dismissed_at' => 'immutable_datetime',
         ];
     }
 

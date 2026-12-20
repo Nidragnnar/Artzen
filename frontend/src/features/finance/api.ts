@@ -59,9 +59,13 @@ export function useTransactionsQuery(filters: MaybeRefOrGetter<TransactionFilter
   })
 }
 
-export function useFinanceReportQuery(period: MaybeRefOrGetter<ReportPeriod>) {
+export function useFinanceReportQuery(
+  period: MaybeRefOrGetter<ReportPeriod>,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
   const ws = useWorkspaceKey()
   return useQuery({
+    enabled: computed(() => toValue(enabled)),
     queryKey: computed(() => ['finance', ws.value, toValue(period)]),
     queryFn: async () =>
       (await http.get<ApiResponse<FinanceReport>>('/finance/report', { params: toValue(period) }))

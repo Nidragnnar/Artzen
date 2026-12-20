@@ -141,3 +141,8 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
 }
+
+/* Avisos clicáveis mesmo com uma janela (modal) aberta: o botão "Ver planos" do limite fica dentro do aviso */
+[data-sonner-toaster] {
+  pointer-events: auto;
+}

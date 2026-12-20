@@ -117,4 +117,7 @@ return [
     // Cadastros por minuto por IP (proteção contra criação em massa de contas)
     'register_per_minute' => (int) env('AUTH_REGISTER_PER_MINUTE', 5),
 
+    // Pedidos por minuto na API (por usuário ou IP). Testes ponta a ponta em paralelo precisam de mais
+    'api_per_minute' => (int) env('AUTH_API_PER_MINUTE', 120),
+
 ];

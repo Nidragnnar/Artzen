@@ -5,6 +5,8 @@ namespace App\Services\Portfolio;
 use App\Models\PortfolioItem;
 use App\Models\PortfolioProfile;
 use App\Models\StoredFile;
+use App\Models\Workspace;
+use App\Services\Billing\WorkspacePlan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -14,13 +16,30 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class PublicPortfolio
 {
+    public function __construct(private WorkspacePlan $plans) {}
+
     public function profile(string $slug): ?PortfolioProfile
     {
-        return PortfolioProfile::query()
+        $profile = PortfolioProfile::query()
             ->withoutGlobalScope('workspace')
             ->where('slug', mb_strtolower($slug))
             ->where('is_published', true)
             ->first();
+
+        // Banner é do plano Pro: fora dele, some da página (o dado fica guardado)
+        if ($profile !== null && ! $this->isCustom($profile)) {
+            $profile->banner_file_id = null;
+        }
+
+        return $profile;
+    }
+
+    // Portfólio personalizado (banner e sem a marca Artzen no rodapé)
+    public function isCustom(PortfolioProfile $profile): bool
+    {
+        $workspace = Workspace::query()->find($profile->workspace_id);
+
+        return $workspace !== null && $this->plans->has($workspace, 'portfolio_custom');
     }
 
     /**
