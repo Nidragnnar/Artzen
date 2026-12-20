@@ -308,9 +308,10 @@ const paymentOpen = ref(false)
               <li
                 v-for="s in STATUSES"
                 :key="s"
-                class="grid grid-cols-[9.5rem_1fr_2rem] items-center gap-2"
+                class="grid grid-cols-[minmax(0,9.5rem)_minmax(2.5rem,1fr)_2rem] items-center gap-2"
               >
-                <StatusBadge :status="s" />
+                <!-- Cartão estreito: o nome encurta com "…" e a barra continua visível -->
+                <StatusBadge :status="s" class="max-w-full justify-start" />
                 <div class="h-2 overflow-hidden rounded-full bg-secondary">
                   <div
                     class="h-full rounded-full bg-brand transition-all"

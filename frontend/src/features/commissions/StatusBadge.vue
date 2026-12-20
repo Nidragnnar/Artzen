@@ -21,7 +21,8 @@ const classes: Record<CommissionStatus, string> = {
 </script>
 
 <template>
-  <Badge :class="classes[status]" :data-status="status">
-    {{ t(`commissionStatus.${status}`) }}
+  <Badge :class="classes[status]" :data-status="status" :title="t(`commissionStatus.${status}`)">
+    <!-- Span próprio: reticências só funcionam num bloco, não direto no flex do selo -->
+    <span class="truncate">{{ t(`commissionStatus.${status}`) }}</span>
   </Badge>
 </template>
