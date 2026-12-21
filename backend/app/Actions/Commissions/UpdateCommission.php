@@ -4,12 +4,13 @@ namespace App\Actions\Commissions;
 
 use App\Models\Commission;
 use App\Services\Activity\ActivityLogger;
+use App\Services\Team\AssignmentNotifier;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class UpdateCommission
 {
-    public function __construct(private ActivityLogger $activity) {}
+    public function __construct(private ActivityLogger $activity, private AssignmentNotifier $assignments) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -29,6 +30,7 @@ class UpdateCommission
             if ($commission->wasChanged()) {
                 $this->activity->log('commission.updated', $commission, ['title' => $commission->title, 'changes' => $this->activity->changes($commission)]);
             }
+            $this->assignments->notify($commission);
 
             return $commission;
         });

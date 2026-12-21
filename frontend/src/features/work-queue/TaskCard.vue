@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarClock, ListChecks, MoreHorizontal } from '@lucide/vue'
+import { CalendarClock, ListChecks, MoreHorizontal, UserRound } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import PriorityBadge from '@/components/shared/PriorityBadge.vue'
 import { Button } from '@/components/ui/button'
@@ -56,6 +56,14 @@ const { t } = useI18n()
       >
         <CalendarClock class="size-3.5" />
         {{ formatShortDay(task.due_date) }}
+      </span>
+      <span
+        v-if="task.assignee"
+        class="inline-flex min-w-0 items-center gap-1 text-muted-foreground"
+        data-testid="task-assignee"
+      >
+        <UserRound class="size-3.5 shrink-0" />
+        <span class="max-w-32 truncate">{{ task.assignee.name }}</span>
       </span>
       <span v-if="task.subtasks_count" class="inline-flex items-center gap-1 text-muted-foreground">
         <ListChecks class="size-3.5" />

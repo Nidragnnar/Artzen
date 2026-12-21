@@ -26,6 +26,8 @@ class TaskRequest extends FormRequest
             'commission_id' => ['nullable', 'uuid', Rule::exists('commissions', 'id')->where('workspace_id', $workspaceId)->whereNull('deleted_at')],
             'priority' => ['sometimes', Rule::enum(Priority::class)],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
+            // Responsável: só quem está na equipe deste estúdio
+            'assignee_id' => ['nullable', 'uuid', Rule::exists('workspace_members', 'user_id')->where('workspace_id', $workspaceId)],
         ];
 
         if ($this->isMethod('post')) {
@@ -45,6 +47,7 @@ class TaskRequest extends FormRequest
             'commission_id' => __('comissão'),
             'priority' => __('prioridade'),
             'due_date' => __('prazo'),
+            'assignee_id' => __('responsável'),
             'column' => __('coluna'),
         ];
     }

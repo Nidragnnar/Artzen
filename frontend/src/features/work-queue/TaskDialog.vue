@@ -22,6 +22,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { useZodForm } from '@/composables/useZodForm'
 import { useCommissionsQuery } from '@/features/commissions/api'
 import { PRIORITIES } from '@/features/commissions/constants'
+import { useAssigneeOptions } from '@/features/team/api'
+import AssigneeSelect from '@/features/team/AssigneeSelect.vue'
 import type { Priority, Task, TaskColumn } from '@/types/api'
 import { notifyError } from '@/utils/notify'
 import {
@@ -49,6 +51,7 @@ const save = useSaveTaskMutation()
 const move = useMoveTaskMutation()
 const remove = useDeleteTaskMutation()
 const subtasks = useSubtaskMutations()
+const assignees = useAssigneeOptions()
 
 const schema = z.object({
   title: z
@@ -64,6 +67,7 @@ const schema = z.object({
   commission_id: z.string().transform((v) => v || null),
   priority: z.enum(['low', 'normal', 'high', 'urgent']),
   due_date: z.string().transform((v) => v || null),
+  assignee_id: z.string().transform((v) => v || null),
   column: z.enum(['backlog', 'todo', 'in_progress', 'review', 'done']),
 })
 
@@ -73,6 +77,7 @@ const { values, errors, formError, submitting, submit } = useZodForm(schema, {
   commission_id: '',
   priority: 'normal',
   due_date: '',
+  assignee_id: '',
   column: 'backlog',
 })
 
@@ -82,6 +87,7 @@ function fill(source?: Task | null) {
   values.commission_id = source?.commission_id ?? props.defaultCommissionId ?? ''
   values.priority = source?.priority ?? 'normal'
   values.due_date = source?.due_date ?? ''
+  values.assignee_id = source?.assignee_id ?? ''
   values.column = source?.column ?? props.defaultColumn ?? 'backlog'
   errors.value = {}
   formError.value = null
@@ -103,6 +109,7 @@ function onSubmit() {
       commission_id: data.commission_id,
       priority: data.priority as Priority,
       due_date: data.due_date,
+      assignee_id: data.assignee_id,
     }
     if (editing.value && props.taskId) {
       await save.mutateAsync({ id: props.taskId, input })
@@ -245,6 +252,17 @@ async function onDelete() {
             </NativeSelect>
           </FormField>
         </div>
+
+        <FormField
+          v-if="assignees.enabled.value"
+          id="t-assignee"
+          :label="t('assignee.label')"
+          :error="errors.assignee_id"
+          :hint="t('assignee.hint')"
+          optional
+        >
+          <AssigneeSelect id="t-assignee" v-model="values.assignee_id" />
+        </FormField>
 
         <FormField
           id="t-description"

@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Coluna e posição só mudam por MoveTask (ordem no quadro).
  *
  * @property string $id
+ * @property ?string $assignee_id responsável (alguém da equipe)
  * @property ?string $commission_id
  * @property TaskColumn $column
  * @property float $position
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property ?CarbonImmutable $due_date
  * @property ?CarbonImmutable $completed_at
  */
-#[Fillable(['commission_id', 'title', 'description', 'priority', 'due_date'])]
+#[Fillable(['commission_id', 'assignee_id', 'title', 'description', 'priority', 'due_date'])]
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
@@ -62,5 +63,15 @@ class Task extends Model
     public function subtasks(): HasMany
     {
         return $this->hasMany(TaskSubtask::class)->orderBy('position')->orderBy('created_at');
+    }
+
+    /**
+     * Responsável (alguém da equipe do estúdio).
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
     }
 }

@@ -13,6 +13,7 @@ use App\Http\Requests\Tasks\MoveTaskRequest;
 use App\Http\Requests\Tasks\TaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
+use App\Support\Assignee;
 use App\Support\Search;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -41,6 +42,8 @@ class TaskController extends Controller
             'priority' => ['nullable', Rule::enum(Priority::class)],
             'due_from' => ['nullable', 'date_format:Y-m-d'],
             'due_to' => ['nullable', 'date_format:Y-m-d'],
+            // me = comigo, none = sem responsável, ou o ID de alguém da equipe
+            'assignee' => ['nullable', 'string', 'regex:/^(me|none|[0-9a-f-]{36})$/i'],
         ]);
 
         $columnOrder = implode(',', array_map(fn (TaskColumn $c) => "'$c->value'", TaskColumn::cases()));
@@ -52,6 +55,7 @@ class TaskController extends Controller
             ->when($filters['priority'] ?? null, fn (Builder $q, string $p) => $q->where('priority', $p))
             ->when($filters['due_from'] ?? null, fn (Builder $q, string $d) => $q->where('due_date', '>=', $d))
             ->when($filters['due_to'] ?? null, fn (Builder $q, string $d) => $q->where('due_date', '<=', $d))
+            ->when($filters['assignee'] ?? null, fn (Builder $q, string $a) => Assignee::filter($q, $a, $request))
             ->orderByRaw("array_position(ARRAY[$columnOrder]::varchar[], \"column\"::varchar)")
             ->orderBy('position')
             ->limit(self::MAX_TASKS)
@@ -130,7 +134,7 @@ class TaskController extends Controller
     private function withListData(Builder $query): Builder
     {
         return $query
-            ->with('commission.client')
+            ->with(['commission.client', 'assignee'])
             ->withCount(['subtasks', 'subtasks as subtasks_done_count' => fn (Builder $q) => $q->where('is_done', true)]);
     }
 

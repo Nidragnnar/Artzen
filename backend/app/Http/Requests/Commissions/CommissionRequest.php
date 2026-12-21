@@ -32,6 +32,8 @@ class CommissionRequest extends FormRequest
             'price_amount' => ['sometimes', 'integer', 'min:0', 'max:1000000000000'],
             'currency' => ['sometimes', Rule::enum(Currency::class)],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
+            // Responsável: só quem está na equipe deste estúdio
+            'assignee_id' => ['nullable', 'uuid', Rule::exists('workspace_members', 'user_id')->where('workspace_id', $workspaceId)],
             'priority' => ['sometimes', Rule::enum(Priority::class)],
             'internal_notes' => ['nullable', 'string', 'max:10000'],
             'delivery_info' => ['nullable', 'string', 'max:5000'],
@@ -60,6 +62,7 @@ class CommissionRequest extends FormRequest
             'price_amount' => __('preço'),
             'currency' => __('moeda'),
             'due_date' => __('prazo'),
+            'assignee_id' => __('responsável'),
             'priority' => __('prioridade'),
             'internal_notes' => __('observações internas'),
             'delivery_info' => __('informações de entrega'),

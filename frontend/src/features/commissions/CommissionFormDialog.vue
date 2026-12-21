@@ -19,6 +19,8 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { useZodForm } from '@/composables/useZodForm'
 import { useClientOptionsQuery } from '@/features/clients/api'
+import { useAssigneeOptions } from '@/features/team/api'
+import AssigneeSelect from '@/features/team/AssigneeSelect.vue'
 import { useSessionStore } from '@/stores/session'
 import type { Commission, CommissionStatus, Currency, Priority } from '@/types/api'
 import { moneyInput, parseMoney } from '@/utils/format'
@@ -33,6 +35,7 @@ const { t } = useI18n()
 const router = useRouter()
 const session = useSessionStore()
 const clients = useClientOptionsQuery()
+const assignees = useAssigneeOptions()
 const mutation = useSaveCommissionMutation()
 const editing = computed(() => !!props.commission)
 
@@ -62,6 +65,7 @@ const schema = z.object({
   currency: z.enum(['BRL', 'USD']),
   due_date: z.string().transform((v) => v || null),
   priority: z.enum(['low', 'normal', 'high', 'urgent']),
+  assignee_id: z.string().transform((v) => v || null),
   status: z.string(),
   description: optionalText(10000),
   internal_notes: optionalText(10000),
@@ -92,6 +96,7 @@ const { values, errors, formError, submitting, submit } = useZodForm(schema, {
   currency: 'BRL',
   due_date: '',
   priority: 'normal',
+  assignee_id: '',
   status: 'inquiry',
   description: '',
   internal_notes: '',
@@ -109,6 +114,7 @@ watch(open, (isOpen) => {
   values.currency = c?.price.currency ?? session.currentWorkspace?.default_currency ?? 'BRL'
   values.due_date = c?.due_date ?? ''
   values.priority = c?.priority ?? 'normal'
+  values.assignee_id = c?.assignee_id ?? ''
   values.status = 'inquiry'
   values.description = c?.description ?? ''
   values.internal_notes = c?.internal_notes ?? ''
@@ -128,6 +134,7 @@ function onSubmit() {
       currency: data.currency as Currency,
       due_date: data.due_date,
       priority: data.priority as Priority,
+      assignee_id: data.assignee_id,
       description: data.description,
       internal_notes: data.internal_notes,
       delivery_info: data.delivery_info,
@@ -288,6 +295,17 @@ const referencesError = computed(() => {
             </NativeSelect>
           </FormField>
         </div>
+
+        <FormField
+          v-if="assignees.enabled.value"
+          id="c-assignee"
+          :label="t('assignee.label')"
+          :error="errors.assignee_id"
+          :hint="t('assignee.hint')"
+          optional
+        >
+          <AssigneeSelect id="c-assignee" v-model="values.assignee_id" />
+        </FormField>
 
         <FormField
           id="c-description"

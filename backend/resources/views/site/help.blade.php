@@ -117,6 +117,7 @@
                     <li>{{ __('Em "Equipe", no menu da sua conta, convide pessoas pelo e-mail. O convite vale por 7 dias e só funciona com a conta daquele e-mail.') }}</li>
                     <li>{{ __('Administradores podem tudo. Integrantes trabalham em clientes, comissões, tarefas e arquivos; financeiro, portfólio e exclusões dependem das permissões que você liberar.') }}</li>
                     <li>{{ __('Remover alguém tira o acesso na hora, sem apagar nada do que a pessoa fez. Quem participa de mais de um estúdio troca entre eles no topo do menu.') }}</li>
+                    <li>{{ __('Comissões e tarefas podem ter um responsável: escolha a pessoa no campo "Responsável" ao criar ou editar. Ela recebe um aviso por e-mail, e o filtro "Comigo" mostra só o que é seu.') }}</li>
                     <li>{{ __('O dono pode passar o estúdio para outra pessoa da equipe: no menu "…" ao lado dela, escolha "Passar o estúdio" e confirme com a senha. Você continua como administrador e pode sair depois.') }}</li>
                 </ul>
             </section>

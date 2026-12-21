@@ -21,6 +21,10 @@ const { t } = useI18n()
       <p class="truncate text-sm font-medium">{{ commission.title }}</p>
       <p v-if="!hideClient && commission.client" class="truncate text-xs text-muted-foreground">
         {{ commission.client.name }}
+        <template v-if="commission.assignee">· {{ commission.assignee.name }}</template>
+      </p>
+      <p v-else-if="commission.assignee" class="truncate text-xs text-muted-foreground">
+        {{ commission.assignee.name }}
       </p>
     </div>
     <span

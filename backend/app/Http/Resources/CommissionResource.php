@@ -30,6 +30,8 @@ class CommissionResource extends JsonResource
                 'is_deleted' => $this->client->deleted_at !== null,
             ]),
             'client_id' => $this->client_id,
+            'assignee_id' => $this->assignee_id,
+            'assignee' => $this->whenLoaded('assignee', fn () => $this->assignee ? ['id' => $this->assignee->id, 'name' => $this->assignee->name] : null),
             'title' => $this->title,
             'description' => $this->description,
             'category' => $this->category,

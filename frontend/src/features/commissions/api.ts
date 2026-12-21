@@ -22,6 +22,8 @@ export interface CommissionFilters {
   priority?: Priority | ''
   archived?: 'exclude' | 'only' | 'include'
   overdue?: boolean
+  // me, none ou o ID de alguém da equipe
+  assignee?: string
   sort?: 'created_at' | 'due_date' | 'price_amount' | 'title' | 'status_changed_at'
   direction?: 'asc' | 'desc'
   page?: number
@@ -37,6 +39,7 @@ export interface CommissionInput {
   currency: Currency
   due_date: string | null
   priority: Priority
+  assignee_id: string | null
   internal_notes: string | null
   delivery_info: string | null
   references: CommissionReference[]

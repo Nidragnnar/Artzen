@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * por isso ficam fora do $fillable.
  *
  * @property string $id
+ * @property ?string $assignee_id responsável (alguém da equipe)
  * @property string $client_id
  * @property string $title
  * @property CommissionStatus $status
@@ -33,7 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property ?CarbonImmutable $status_changed_at
  * @property list<array{url: string, label?: string|null}> $references
  */
-#[Fillable(['client_id', 'title', 'description', 'category', 'price_amount', 'currency', 'due_date', 'priority', 'internal_notes', 'references', 'delivery_info'])]
+#[Fillable(['client_id', 'assignee_id', 'title', 'description', 'category', 'price_amount', 'currency', 'due_date', 'priority', 'internal_notes', 'references', 'delivery_info'])]
 class Commission extends Model
 {
     /** @use HasFactory<CommissionFactory> */
@@ -138,5 +139,15 @@ class Commission extends Model
         return $this->due_date !== null
             && $this->due_date->toDateString() < $today
             && ! in_array($this->status, [CommissionStatus::Completed, CommissionStatus::Delivered, CommissionStatus::Cancelled], true);
+    }
+
+    /**
+     * Responsável (alguém da equipe do estúdio).
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
     }
 }

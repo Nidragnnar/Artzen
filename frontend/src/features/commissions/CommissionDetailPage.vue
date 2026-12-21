@@ -55,6 +55,7 @@ import CommissionPayments from '@/features/finance/CommissionPayments.vue'
 import LinkedFiles from '@/features/files/LinkedFiles.vue'
 import ShareLinksCard from '@/features/portal/ShareLinksCard.vue'
 import StatusBadge from './StatusBadge.vue'
+import { useAssigneeOptions } from '@/features/team/api'
 
 const props = defineProps<{ id: string }>()
 const { t } = useI18n()
@@ -117,6 +118,8 @@ async function onDelete() {
   }
 }
 
+const assignees = useAssigneeOptions()
+
 const details = computed(() => {
   const c = commission.value
   if (!c) return []
@@ -128,6 +131,10 @@ const details = computed(() => {
       danger: c.is_overdue,
     },
     { label: t('commissions.fields.category'), value: c.category ?? '—' },
+    // Só em estúdio com equipe (ou quando já tem alguém marcado)
+    ...(assignees.enabled.value || c.assignee
+      ? [{ label: t('assignee.label'), value: c.assignee?.name ?? t('assignee.nobody') }]
+      : []),
     { label: t('commissions.fields.createdAt'), value: formatDate(c.created_at, timeZone.value) },
   ]
 })

@@ -21,6 +21,7 @@ use App\Http\Resources\CommissionResource;
 use App\Models\ActivityLog;
 use App\Models\Commission;
 use App\Models\CommissionUpdate;
+use App\Support\Assignee;
 use App\Support\Search;
 use App\Support\Workspace\CurrentWorkspace;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,6 +49,8 @@ class CommissionController extends Controller
             'priority' => ['nullable', Rule::enum(Priority::class)],
             'archived' => ['nullable', Rule::in(['exclude', 'only', 'include'])],
             'overdue' => ['nullable', 'boolean'],
+            // me = comigo, none = sem responsável, ou o ID de alguém da equipe
+            'assignee' => ['nullable', 'string', 'regex:/^(me|none|[0-9a-f-]{36})$/i'],
             'sort' => ['nullable', Rule::in(['created_at', 'due_date', 'price_amount', 'title', 'status_changed_at'])],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
@@ -67,6 +70,7 @@ class CommissionController extends Controller
             ->when($filters['status'] ?? null, fn (Builder $q, array $statuses) => $q->whereIn('status', $statuses))
             ->when($filters['client_id'] ?? null, fn (Builder $q, string $id) => $q->where('client_id', $id))
             ->when($filters['priority'] ?? null, fn (Builder $q, string $p) => $q->where('priority', $p))
+            ->when($filters['assignee'] ?? null, fn (Builder $q, string $a) => Assignee::filter($q, $a, $request))
             ->when($request->boolean('overdue'), fn (Builder $q) => $q->overdue($current->today()))
             ->when(
                 $filters['archived'] ?? 'exclude',
@@ -204,7 +208,7 @@ class CommissionController extends Controller
     private function withListData(Builder $query): Builder
     {
         return $query
-            ->with('client')
+            ->with(['client', 'assignee'])
             ->withCount(['tasks', 'tasks as tasks_done_count' => fn (Builder $q) => $q->where('column', TaskColumn::Done)])
             // Situação de pagamento calculada das receitas ligadas (ADR 0009)
             ->withSum(['transactions as paid_amount' => fn (Builder $q) => $q->where('type', TransactionType::Income)->where('status', TransactionStatus::Paid)], 'amount')

@@ -14,6 +14,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCommissionsQuery } from '@/features/commissions/api'
 import { PRIORITIES } from '@/features/commissions/constants'
+import { useAssigneeOptions } from '@/features/team/api'
+import AssigneeSelect from '@/features/team/AssigneeSelect.vue'
 import { useSessionStore } from '@/stores/session'
 import type { Priority, TaskColumn } from '@/types/api'
 import { todayIn } from '@/utils/format'
@@ -36,6 +38,8 @@ const search = ref('')
 const q = refDebounced(search, 300)
 const commissionId = ref(typeof route.query.commission === 'string' ? route.query.commission : '')
 const priority = ref<Priority | ''>('')
+const assignee = ref('')
+const assignees = useAssigneeOptions()
 
 // Filtro de comissão vai para a URL (link "Ver na Work Queue" da comissão)
 watch(commissionId, (id) =>
@@ -46,10 +50,13 @@ const filters = computed<TaskFilters>(() => ({
   q: q.value,
   commission_id: commissionId.value,
   priority: priority.value,
+  assignee: assignee.value,
 }))
 const { data: tasks, isPending, isError, refetch } = useTasksQuery(filters)
 const commissions = useCommissionsQuery(() => ({ per_page: 100 }))
-const hasFilters = computed(() => !!q.value || !!commissionId.value || !!priority.value)
+const hasFilters = computed(
+  () => !!q.value || !!commissionId.value || !!priority.value || !!assignee.value,
+)
 const today = computed(() => todayIn(session.currentWorkspace?.timezone ?? 'America/Sao_Paulo'))
 
 const dialogOpen = ref(false)
@@ -59,6 +66,12 @@ const dialogColumn = ref<TaskColumn>('backlog')
 function openTask(id: string) {
   dialogTaskId.value = id
   dialogOpen.value = true
+}
+
+// Link do e-mail de atribuição (?task=) abre a tarefa direto
+if (typeof route.query.task === 'string') {
+  openTask(route.query.task)
+  router.replace({ query: { ...route.query, task: undefined } })
 }
 function createTask(column: TaskColumn = 'backlog') {
   dialogTaskId.value = null
@@ -117,6 +130,7 @@ function createTask(column: TaskColumn = 'backlog') {
           {{ t(`priorities.${p}`) }}
         </NativeSelectOption>
       </NativeSelect>
+      <AssigneeSelect v-if="assignees.enabled.value" v-model="assignee" filter />
     </div>
 
     <QueryError v-if="isError" @retry="refetch()" />

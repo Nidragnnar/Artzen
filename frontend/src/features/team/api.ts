@@ -32,6 +32,13 @@ export function useTeamQuery() {
   })
 }
 
+// Pessoas que podem ser responsáveis. Só faz sentido com mais de uma pessoa no estúdio.
+export function useAssigneeOptions() {
+  const team = useTeamQuery()
+  const people = computed(() => team.data.value?.members ?? [])
+  return { people, enabled: computed(() => people.value.length > 1) }
+}
+
 // Mudança na equipe muda também a contagem de vagas em Plano e uso
 function useInvalidateTeam() {
   const queryClient = useQueryClient()

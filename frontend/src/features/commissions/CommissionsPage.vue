@@ -25,6 +25,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useClientOptionsQuery } from '@/features/clients/api'
+import { useAssigneeOptions } from '@/features/team/api'
+import AssigneeSelect from '@/features/team/AssigneeSelect.vue'
 import type { CommissionStatus, Priority } from '@/types/api'
 import { formatDay, formatMoney } from '@/utils/format'
 import { useCommissionsQuery, type CommissionFilters } from './api'
@@ -35,24 +37,27 @@ import StatusBadge from './StatusBadge.vue'
 
 const { t } = useI18n()
 const clients = useClientOptionsQuery()
+const assignees = useAssigneeOptions()
 
 const search = ref('')
 const q = refDebounced(search, 300)
 const status = ref<CommissionStatus | ''>('')
 const clientId = ref('')
 const priority = ref<Priority | ''>('')
+const assignee = ref('')
 const archived = ref<NonNullable<CommissionFilters['archived']>>('exclude')
 const overdue = ref(false)
 const sort = ref<NonNullable<CommissionFilters['sort']>>('created_at')
 const page = ref(1)
 
-watch([q, status, clientId, priority, archived, overdue, sort], () => (page.value = 1))
+watch([q, status, clientId, priority, assignee, archived, overdue, sort], () => (page.value = 1))
 
 const filters = computed<CommissionFilters>(() => ({
   q: q.value,
   status: status.value,
   client_id: clientId.value,
   priority: priority.value,
+  assignee: assignee.value,
   archived: archived.value,
   overdue: overdue.value,
   sort: sort.value,
@@ -65,6 +70,7 @@ const hasFilters = computed(
     !!status.value ||
     !!clientId.value ||
     !!priority.value ||
+    !!assignee.value ||
     overdue.value ||
     archived.value !== 'exclude',
 )
@@ -124,6 +130,7 @@ const formOpen = ref(false)
             {{ t(`priorities.${p}`) }}
           </NativeSelectOption>
         </NativeSelect>
+        <AssigneeSelect v-if="assignees.enabled.value" v-model="assignee" filter />
         <NativeSelect v-model="archived" :aria-label="t('commissions.archived')">
           <NativeSelectOption value="exclude">
             {{ t('commissions.archivedFilter.exclude') }}
@@ -195,6 +202,13 @@ const formOpen = ref(false)
                       {{ c.category }}
                     </span>
                     <PriorityBadge :priority="c.priority" hide-normal />
+                    <span
+                      v-if="c.assignee"
+                      class="truncate text-xs text-muted-foreground"
+                      data-testid="commission-assignee"
+                    >
+                      · {{ c.assignee.name }}
+                    </span>
                   </div>
                 </TableCell>
                 <TableCell class="text-muted-foreground">{{ c.client?.name }}</TableCell>

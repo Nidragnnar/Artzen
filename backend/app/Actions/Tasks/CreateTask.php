@@ -6,11 +6,12 @@ use App\Enums\TaskColumn;
 use App\Models\Task;
 use App\Services\Activity\ActivityLogger;
 use App\Services\Tasks\TaskPositions;
+use App\Services\Team\AssignmentNotifier;
 use Illuminate\Support\Facades\DB;
 
 class CreateTask
 {
-    public function __construct(private ActivityLogger $activity, private TaskPositions $positions) {}
+    public function __construct(private ActivityLogger $activity, private TaskPositions $positions, private AssignmentNotifier $assignments) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -28,6 +29,7 @@ class CreateTask
             $task->save();
 
             $this->activity->log('task.created', $task, ['title' => $task->title, 'column' => $column->value]);
+            $this->assignments->notify($task);
 
             return $task;
         });

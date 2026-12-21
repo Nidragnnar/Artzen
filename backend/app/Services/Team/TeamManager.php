@@ -177,6 +177,7 @@ class TeamManager
             $member = $this->memberFor($workspace, $by, $target);
             $this->assertCanManageRole($byRole, $member->role);
             $member->delete();
+            $this->unassign($workspace, $target);
             $this->activity->log('team.member_removed', $member, ['name' => $target->name]);
         });
     }
@@ -223,6 +224,7 @@ class TeamManager
                 throw ValidationException::withMessages(['team' => __('plans.team.owner_cannot_leave')]);
             }
             $member->delete();
+            $this->unassign($workspace, $user);
             $this->activity->log('team.left', $member, ['name' => $user->name]);
         });
     }
@@ -240,6 +242,14 @@ class TeamManager
     public static function inviteUrl(string $token): string
     {
         return rtrim((string) config('app.url'), '/').'/invite/'.$token;
+    }
+
+    // Quem sai da equipe deixa de ser responsável pelo que era dela neste estúdio (o trabalho fica)
+    private function unassign(Workspace $workspace, User $user): void
+    {
+        foreach (['commissions', 'tasks'] as $table) {
+            DB::table($table)->where('workspace_id', $workspace->id)->where('assignee_id', $user->id)->update(['assignee_id' => null]);
+        }
     }
 
     // Vínculo de outra pessoa (não o próprio) que não seja o dono

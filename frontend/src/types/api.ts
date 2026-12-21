@@ -59,6 +59,11 @@ export interface Workspace {
 
 export type WorkspacePermission = 'finance' | 'portfolio' | 'delete'
 
+export interface PersonRef {
+  id: string
+  name: string
+}
+
 export interface TeamMember {
   id: string
   name: string
@@ -179,6 +184,9 @@ export interface CommissionReference {
 
 export interface Commission {
   id: string
+  // Responsável (alguém da equipe); null = ninguém
+  assignee_id: string | null
+  assignee?: PersonRef | null
   client?: { id: string; name: string; is_deleted: boolean }
   client_id: string
   title: string
@@ -225,6 +233,8 @@ export interface Subtask {
 
 export interface Task {
   id: string
+  assignee_id: string | null
+  assignee?: PersonRef | null
   title: string
   description: string | null
   column: TaskColumn

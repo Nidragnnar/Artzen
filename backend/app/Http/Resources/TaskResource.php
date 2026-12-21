@@ -37,6 +37,8 @@ class TaskResource extends JsonResource
                 'client_name' => $this->commission->relationLoaded('client') ? $this->commission->client?->name : null,
             ] : null),
             'commission_id' => $this->commission_id,
+            'assignee_id' => $this->assignee_id,
+            'assignee' => $this->whenLoaded('assignee', fn () => $this->assignee ? ['id' => $this->assignee->id, 'name' => $this->assignee->name] : null),
             'subtasks_count' => $this->whenCounted('subtasks'),
             'subtasks_done_count' => $this->whenCounted('subtasks_done'),
             'subtasks' => SubtaskResource::collection($this->whenLoaded('subtasks')),

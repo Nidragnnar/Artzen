@@ -183,6 +183,15 @@ export async function authGuard(to: RouteLocationNormalized) {
     return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
   }
 
+  // Link de e-mail com ?ws=: abre no estúdio certo, se a pessoa faz parte dele
+  if (session.isAuthenticated && typeof to.query.ws === 'string') {
+    const ws = to.query.ws
+    if (ws !== session.currentWorkspace?.id && session.workspaces.some((w) => w.id === ws)) {
+      session.selectWorkspace(ws)
+    }
+    return { ...to, query: { ...to.query, ws: undefined } }
+  }
+
   if (to.matched.some((r) => r.meta.guestOnly) && session.isAuthenticated) {
     return safeRedirect(to.query.redirect)
   }

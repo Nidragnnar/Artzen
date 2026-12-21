@@ -16,6 +16,8 @@ export interface TaskFilters {
   priority?: Priority | ''
   due_from?: string
   due_to?: string
+  // me, none ou o ID de alguém da equipe
+  assignee?: string
 }
 
 export interface TaskInput {
@@ -24,6 +26,7 @@ export interface TaskInput {
   commission_id: string | null
   priority: Priority
   due_date: string | null
+  assignee_id: string | null
   column?: TaskColumn
 }
 

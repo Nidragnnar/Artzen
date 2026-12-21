@@ -902,6 +902,15 @@ export default {
       team: 'Convidar pessoas para a equipe faz parte do plano Studio.',
     },
   },
+  assignee: {
+    label: 'Responsável',
+    nobody: 'Ninguém',
+    all: 'Todos os responsáveis',
+    mine: 'Comigo',
+    none: 'Sem responsável',
+    me: '{name} (você)',
+    hint: 'Quem cuida disto. A pessoa recebe um aviso por e-mail.',
+  },
   team: {
     title: 'Equipe',
     subtitle: 'Quem trabalha neste estúdio e o que cada pessoa pode fazer.',

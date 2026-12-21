@@ -55,6 +55,9 @@ async function changeColumn(task: Task, column: TaskColumn) {
             >
               {{ task.title }}
             </button>
+            <p v-if="task.assignee" class="truncate text-xs text-muted-foreground">
+              {{ task.assignee.name }}
+            </p>
           </TableCell>
           <TableCell>
             <NativeSelect
