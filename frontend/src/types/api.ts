@@ -492,3 +492,22 @@ export interface Onboarding {
   completed: boolean
   steps: { key: OnboardingStepKey; done: boolean }[]
 }
+
+// Conta (LGPD): exportação e exclusão
+export type DataExportStatus = 'pending' | 'ready' | 'failed' | 'expired'
+
+export interface DataExport {
+  id: string
+  status: DataExportStatus
+  size_bytes: number | null
+  created_at: string
+  completed_at: string | null
+  expires_at: string | null
+}
+
+export interface AccountDeletion {
+  // Estúdios de que a pessoa é dona (apagados junto)
+  workspaces: string[]
+  // Estúdios com outros integrantes: impedem a exclusão
+  blockers: { id: string; name: string; members: number }[]
+}

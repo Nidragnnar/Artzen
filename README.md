@@ -43,6 +43,10 @@ Para cobrar o Pro com cartão, siga [docs/stripe.md](docs/stripe.md): chave de t
 
 Em **Equipe** (menu da conta), dono e administradores convidam pessoas por e-mail e escolhem papel e permissões. No ambiente local os e-mails ficam no Mailpit: http://localhost:8025. Detalhes no [ADR 0013](docs/adr/0013-equipe-e-permissoes.md).
 
+## Privacidade e dados (LGPD)
+
+Em **Configurações → Privacidade e dados**, a pessoa baixa um ZIP com os próprios dados (montado pela fila, aviso por e-mail) ou exclui a conta com a senha. O serviço `scheduler` apaga os ZIPs vencidos. Detalhes no [ADR 0014](docs/adr/0014-lgpd-exportacao-e-exclusao.md).
+
 ## Ativar um plano manualmente
 
 Sem Stripe (ou para casos especiais, como Pix), depois de receber o pagamento:

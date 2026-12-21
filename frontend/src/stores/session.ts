@@ -154,6 +154,8 @@ export const useSessionStore = defineStore('session', () => {
     login,
     register,
     logout,
+    // Conta excluída: a sessão já acabou no servidor
+    clear,
     selectWorkspace,
     updateWorkspace,
     refresh,

@@ -40,6 +40,7 @@
                 <li><a href="#portal">{{ __('Links para clientes') }}</a></li>
                 <li><a href="#planos">{{ __('Planos e limites') }}</a></li>
                 <li><a href="#equipe">{{ __('Equipe') }}</a></li>
+                <li><a href="#privacidade">{{ __('Privacidade e dados') }}</a></li>
             </ol>
         </nav>
 
@@ -116,6 +117,15 @@
                     <li>{{ __('Em "Equipe", no menu da sua conta, convide pessoas pelo e-mail. O convite vale por 7 dias e só funciona com a conta daquele e-mail.') }}</li>
                     <li>{{ __('Administradores podem tudo. Integrantes trabalham em clientes, comissões, tarefas e arquivos; financeiro, portfólio e exclusões dependem das permissões que você liberar.') }}</li>
                     <li>{{ __('Remover alguém tira o acesso na hora, sem apagar nada do que a pessoa fez. Quem participa de mais de um estúdio troca entre eles no topo do menu.') }}</li>
+                </ul>
+            </section>
+
+            <section id="privacidade">
+                <h2>{{ __('Privacidade e dados') }}</h2>
+                <ul>
+                    <li>{{ __('Em "Configurações → Privacidade e dados", gere um arquivo ZIP com seus dados e os arquivos dos estúdios de que você é dono. Avisamos por e-mail quando estiver pronto; o arquivo fica disponível por 7 dias.') }}</li>
+                    <li>{{ __('Na mesma página você exclui a sua conta. Isso apaga de vez os estúdios de que você é dono, com tudo dentro, e cancela a assinatura paga. Não dá para desfazer.') }}</li>
+                    <li>{{ __('Se o seu estúdio tem outras pessoas na equipe, remova-as antes. Nos estúdios de outras pessoas, você só sai da equipe; o que fez lá continua.') }}</li>
                 </ul>
             </section>
         </article>

@@ -96,6 +96,12 @@ export const router = createRouter({
           meta: { title: 'team.title', nav: 'settings' },
         },
         {
+          path: 'settings/privacy',
+          name: 'privacy',
+          component: () => import('@/features/account/PrivacyPage.vue'),
+          meta: { title: 'privacy.title', nav: 'settings' },
+        },
+        {
           path: 'settings',
           name: 'settings',
           component: () => import('@/features/settings/SettingsPage.vue'),

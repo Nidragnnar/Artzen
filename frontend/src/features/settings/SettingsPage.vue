@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Gem, UsersRound } from '@lucide/vue'
+import { Gem, ShieldCheck, UsersRound } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -26,7 +26,7 @@ function onThemeChange(value: unknown) {
     <WorkspaceSettingsForm />
 
     <!-- Atalhos: equipe e plano têm página própria -->
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <RouterLink :to="{ name: 'team' }" class="group" data-testid="settings-team">
         <Card class="h-full gap-1 py-4 transition-colors group-hover:border-primary/40">
           <CardHeader class="px-4">
@@ -46,6 +46,17 @@ function onThemeChange(value: unknown) {
               {{ t('billing.title') }}
             </CardTitle>
             <CardDescription>{{ t('billing.subtitle') }}</CardDescription>
+          </CardHeader>
+        </Card>
+      </RouterLink>
+      <RouterLink :to="{ name: 'privacy' }" class="group" data-testid="settings-privacy">
+        <Card class="h-full gap-1 py-4 transition-colors group-hover:border-primary/40">
+          <CardHeader class="px-4">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <ShieldCheck class="size-4" aria-hidden="true" />
+              {{ t('privacy.title') }}
+            </CardTitle>
+            <CardDescription>{{ t('privacy.shortcut') }}</CardDescription>
           </CardHeader>
         </Card>
       </RouterLink>

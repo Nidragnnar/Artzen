@@ -47,6 +47,17 @@ services:
       php:
         condition: service_healthy
 
+  # Tarefas agendadas (limpeza das exportações de dados)
+  scheduler:
+    build: ./docker/php
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ./backend:/var/www/backend
+      - backend_vendor:/var/www/backend/vendor
+    depends_on:
+      php:
+        condition: service_healthy
+
   vite:
     image: node:24-alpine
     working_dir: /app/frontend

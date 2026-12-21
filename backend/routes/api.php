@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\ClientController;
@@ -60,6 +61,15 @@ Route::prefix('portal/{token}')->name('portal.')->where(['token' => '[A-Za-z0-9]
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/workspaces', [WorkspaceController::class, 'index'])->name('workspaces.index');
+
+    // Dados da própria conta (LGPD): exportar e excluir
+    Route::prefix('account')->name('account.')->group(function () {
+        Route::get('/exports', [AccountController::class, 'exports'])->name('exports.index');
+        Route::post('/exports', [AccountController::class, 'requestExport'])->name('exports.store');
+        Route::get('/exports/{export}/download', [AccountController::class, 'download'])->whereUuid('export')->name('exports.download');
+        Route::get('/deletion', [AccountController::class, 'deletion'])->name('deletion');
+        Route::delete('/', [AccountController::class, 'destroy'])->middleware('throttle:account-delete')->name('destroy');
+    });
 
     // Conteúdo de arquivo: link assinado e temporário + sessão de integrante (fora do cabeçalho de workspace,
     // porque <img> e downloads não enviam cabeçalhos)

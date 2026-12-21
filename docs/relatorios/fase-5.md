@@ -48,7 +48,7 @@ Antes dos testes, fiz backup do banco; depois restaurei e limpei do armazenament
 - Pagamento online (Stripe ou outro) e emissão de recibo.
 - Studio: convites de equipe e permissões.
 - Termos de uso e política de privacidade (precisam de revisão jurídica).
-- Exclusão e exportação de conta pelo próprio usuário (LGPD).
+- ~~Exclusão e exportação de conta pelo próprio usuário (LGPD)~~: feito em 2026-12-21 (ADR 0014).
 
 ## Atualização: pagamento online (2026-12-20)
 

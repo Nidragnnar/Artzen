@@ -137,6 +137,52 @@ export default {
       theme: 'Tema',
     },
   },
+  privacy: {
+    title: 'Privacidade e dados',
+    subtitle: 'Baixe uma cópia dos seus dados ou exclua a sua conta (LGPD).',
+    shortcut: 'Baixar seus dados ou excluir a conta.',
+    export: {
+      title: 'Baixar meus dados',
+      description:
+        'Gera um arquivo ZIP com seus dados de cadastro e tudo dos estúdios de que você é dono, incluindo os arquivos enviados. Avisamos por e-mail quando estiver pronto.',
+      action: 'Gerar arquivo',
+      preparing: 'Preparando…',
+      requested: 'Pedido recebido. Avisamos por e-mail quando o arquivo estiver pronto.',
+      download: 'Baixar',
+      until: 'disponível até {date}',
+      empty: 'Nenhuma exportação pedida ainda.',
+      status: {
+        pending: 'Preparando',
+        ready: 'Pronto',
+        failed: 'Falhou',
+        expired: 'Expirado',
+      },
+      hint: {
+        pending: 'Isso pode levar alguns minutos se houver muitos arquivos.',
+        failed: 'Algo deu errado ao montar o arquivo. Peça de novo.',
+        expired: 'O arquivo foi apagado. Peça um novo se precisar.',
+        ready: '',
+      },
+    },
+    delete: {
+      title: 'Excluir a conta',
+      description:
+        'Apaga de vez a sua conta e os estúdios de que você é dono, com clientes, comissões, transações, portfólio e arquivos. Não dá para desfazer.',
+      owned: 'Serão apagados junto os estúdios:',
+      blockedTitle: 'Antes, remova os integrantes destes estúdios:',
+      blockedItem: '{name}: um integrante | {name}: {count} integrantes',
+      blockedHint:
+        'Ainda não é possível passar um estúdio para outra pessoa. Remova a equipe na página Equipe de cada estúdio.',
+      exportFirst: 'Dica: baixe seus dados antes de excluir.',
+      action: 'Excluir minha conta',
+      confirmTitle: 'Excluir a conta de vez?',
+      confirmText:
+        'Assinaturas pagas são canceladas na hora, sem reembolso do período em curso. Digite sua senha para confirmar.',
+      password: 'Senha',
+      confirm: 'Excluir de vez',
+      done: 'Sua conta foi excluída.',
+    },
+  },
   priorities: {
     low: 'Baixa',
     normal: 'Normal',

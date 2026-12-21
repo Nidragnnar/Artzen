@@ -4,6 +4,7 @@ namespace App\Services\Billing;
 
 use App\Models\User;
 use App\Models\Workspace;
+use Stripe\Exception\InvalidRequestException;
 use Stripe\StripeClient;
 
 /**
@@ -68,6 +69,20 @@ class StripeGateway
     public function charge(string $id): object
     {
         return $this->client()->charges->retrieve($id);
+    }
+
+    /**
+     * Cancela uma assinatura na hora (exclusão da conta). Já cancelada ou inexistente conta como feito.
+     */
+    public function cancelSubscription(string $id): void
+    {
+        try {
+            $this->client()->subscriptions->cancel($id);
+        } catch (InvalidRequestException $e) {
+            if ($e->getStripeCode() !== 'resource_missing' && ! str_contains($e->getMessage(), 'canceled')) {
+                throw $e;
+            }
+        }
     }
 
     public function client(): StripeClient
