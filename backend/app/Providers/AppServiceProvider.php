@@ -53,8 +53,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('health', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
 
-        // Exclusão da conta pede senha: poucas tentativas por pessoa
-        RateLimiter::for('account-delete', fn (Request $request) => Limit::perMinute(5)->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
+        // Ações que pedem a senha (excluir a conta, passar o estúdio): poucas tentativas por pessoa
+        RateLimiter::for('password', fn (Request $request) => Limit::perMinute(5)->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
 
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(config('auth.register_per_minute'))->by($request->ip()));
     }

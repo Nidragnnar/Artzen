@@ -4,6 +4,7 @@ namespace App\Services\Team;
 
 use App\Enums\WorkspacePermission;
 use App\Enums\WorkspaceRole;
+use App\Mail\OwnershipTransferredMail;
 use App\Mail\TeamInvitationMail;
 use App\Models\User;
 use App\Models\Workspace;
@@ -23,7 +24,7 @@ use Throwable;
 /**
  * Equipe do estúdio (plano Studio): convites, papéis, permissões e saída.
  * Regras: dono e administrador gerenciam integrantes; só o dono mexe em administradores;
- * ninguém altera o próprio acesso; o dono não sai nem é removido.
+ * ninguém altera o próprio acesso; o dono não sai nem é removido, mas pode passar o estúdio a outra pessoa.
  */
 class TeamManager
 {
@@ -178,6 +179,40 @@ class TeamManager
             $member->delete();
             $this->activity->log('team.member_removed', $member, ['name' => $target->name]);
         });
+    }
+
+    /**
+     * Passa o estúdio para outra pessoa da equipe. Quem era dono vira administrador.
+     * Não depende do plano: estúdio que saiu do Studio também precisa poder mudar de dono.
+     */
+    public function transfer(Workspace $workspace, User $by, WorkspaceRole $byRole, User $target): void
+    {
+        if ($byRole !== WorkspaceRole::Owner) {
+            throw new AuthorizationException(__('plans.team.transfer_owner_only'));
+        }
+
+        DB::transaction(function () use ($workspace, $by, $target) {
+            // Trava o estúdio: duas transferências ao mesmo tempo não criam dois donos
+            DB::table('workspaces')->where('id', $workspace->id)->lockForUpdate()->first();
+            if (DB::table('workspaces')->where('id', $workspace->id)->value('owner_id') !== $by->id) {
+                throw new AuthorizationException(__('plans.team.transfer_owner_only'));
+            }
+
+            $member = $this->memberFor($workspace, $by, $target);
+            $old = WorkspaceMember::query()->where('workspace_id', $workspace->id)->where('user_id', $by->id)->lockForUpdate()->firstOrFail();
+
+            $member->forceFill(['role' => WorkspaceRole::Owner, 'permissions' => []])->save();
+            $old->forceFill(['role' => WorkspaceRole::Admin, 'permissions' => []])->save();
+            $workspace->forceFill(['owner_id' => $target->id])->save();
+
+            $this->activity->log('team.ownership_transferred', $member, ['name' => $target->name, 'from' => $by->name]);
+        });
+
+        try {
+            Mail::to($target->email)->send(new OwnershipTransferredMail($workspace, $by, rtrim((string) config('app.url'), '/').'/settings/team'));
+        } catch (Throwable $e) {
+            Log::warning('Falha ao avisar novo dono do estúdio', ['estudio' => $workspace->id, 'erro' => $e->getMessage()]);
+        }
     }
 
     public function leave(Workspace $workspace, User $user): void

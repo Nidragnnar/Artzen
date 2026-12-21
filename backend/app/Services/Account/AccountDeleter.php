@@ -14,8 +14,8 @@ use Throwable;
 /**
  * Exclui a conta (LGPD) junto com os estúdios de que a pessoa é dona.
  *
- * Estúdio com outros integrantes bloqueia: apagar levaria o trabalho da equipe junto,
- * e ainda não há como passar o estúdio para outra pessoa.
+ * Estúdio com outros integrantes bloqueia: apagar levaria o trabalho da equipe junto.
+ * O dono passa o estúdio para alguém da equipe (TeamManager::transfer) ou remove a equipe.
  */
 class AccountDeleter
 {

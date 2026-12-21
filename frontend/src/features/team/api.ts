@@ -81,6 +81,21 @@ export function useRemoveMemberMutation() {
   })
 }
 
+// Passar o estúdio: o papel de quem transfere muda (dono → administrador)
+export function useTransferMutation() {
+  const session = useSessionStore()
+  const invalidate = useInvalidateTeam()
+  return useMutation({
+    mutationFn: async ({ id, password }: { id: string; password: string }) => {
+      await http.post(`/team/members/${id}/transfer`, { password })
+    },
+    onSuccess: async () => {
+      await session.refresh()
+      await invalidate()
+    },
+  })
+}
+
 // Sair da equipe: o workspace some da lista e o app passa para outro
 export function useLeaveMutation() {
   const session = useSessionStore()

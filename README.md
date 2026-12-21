@@ -41,7 +41,7 @@ Para cobrar o Pro com cartão, siga [docs/stripe.md](docs/stripe.md): chave de t
 
 ## Equipe (plano Studio)
 
-Em **Equipe** (menu da conta), dono e administradores convidam pessoas por e-mail e escolhem papel e permissões. No ambiente local os e-mails ficam no Mailpit: http://localhost:8025. Detalhes no [ADR 0013](docs/adr/0013-equipe-e-permissoes.md).
+Em **Equipe** (menu da conta), dono e administradores convidam pessoas por e-mail e escolhem papel e permissões. O dono pode passar o estúdio para outra pessoa da equipe (menu "…" → Passar o estúdio). No ambiente local os e-mails ficam no Mailpit: http://localhost:8025. Detalhes no [ADR 0013](docs/adr/0013-equipe-e-permissoes.md).
 
 ## Privacidade e dados (LGPD)
 

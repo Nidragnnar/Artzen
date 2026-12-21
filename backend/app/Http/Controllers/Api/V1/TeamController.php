@@ -14,7 +14,9 @@ use App\Support\Workspace\CurrentWorkspace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Equipe do workspace ativo. Qualquer integrante vê quem está na equipe;
@@ -105,6 +107,22 @@ class TeamController extends Controller
         /** @var User $user */
         $user = $request->user();
         $this->team->remove($this->current->workspace(), $user, $this->current->role(), $member);
+
+        return response()->json(status: 204);
+    }
+
+    /**
+     * Passa o estúdio para outra pessoa da equipe (só o dono, com a senha).
+     */
+    public function transfer(Request $request, User $member): JsonResponse
+    {
+        $data = $request->validate(['password' => ['required', 'string']]);
+        /** @var User $user */
+        $user = $request->user();
+        if (! Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages(['password' => __('account.wrong_password')]);
+        }
+        $this->team->transfer($this->current->workspace(), $user, $this->current->role(), $member);
 
         return response()->json(status: 204);
     }

@@ -25,6 +25,6 @@ Data: 2026-12-21. Decisões no [ADR 0014](../adr/0014-lgpd-exportacao-e-exclusao
 
 ## Limitações
 
-- Quem é dono de um estúdio com equipe precisa remover as pessoas antes; não há transferência de dono.
+- Quem é dono de um estúdio com equipe precisa passar o estúdio para alguém ou remover a equipe antes (a transferência existe desde 2026-12-21).
 - Sem período de carência: a exclusão é imediata.
 - O cliente no Stripe não é apagado automaticamente.

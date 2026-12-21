@@ -34,6 +34,7 @@ return [
         'owner_only' => 'Só o dono do estúdio pode convidar, alterar ou remover administradores.',
         'not_self' => 'Você não pode alterar o próprio acesso.',
         'owner_fixed' => 'O dono do estúdio não pode ser alterado nem removido.',
-        'owner_cannot_leave' => 'O dono não pode sair do próprio estúdio.',
+        'owner_cannot_leave' => 'O dono não pode sair do próprio estúdio. Passe o estúdio para outra pessoa antes.',
+        'transfer_owner_only' => 'Só o dono pode passar o estúdio para outra pessoa.',
     ],
 ];

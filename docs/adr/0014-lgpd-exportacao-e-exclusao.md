@@ -16,7 +16,7 @@ A LGPD dá ao titular o direito de receber os próprios dados (portabilidade, ar
    - Senha, tokens de sessão e hashes dos links e convites nunca saem.
 3. **Download só com a sessão da própria pessoa**, por 7 dias (`ACCOUNT_EXPORT_DAYS`). Um pedido por hora (`ACCOUNT_EXPORT_COOLDOWN`). O comando `account:prune-exports` roda de hora em hora (novo serviço `scheduler` no Docker) e apaga ZIPs vencidos e pedidos travados há mais de um dia.
 4. **Exclusão imediata, com a senha.** `DELETE /api/v1/account` apaga a conta e os estúdios de que a pessoa é dona: banco numa transação, filhos antes dos pais (não depende da ordem das cascatas), e depois os arquivos e ZIPs do armazenamento. Sem período de carência: o pedido é explícito e confirmado por senha, e a tela recomenda baixar os dados antes. Limite de 5 tentativas por minuto.
-5. **Estúdio com outros integrantes bloqueia a exclusão.** Apagar levaria junto o trabalho da equipe, e ainda não existe transferência de dono. A tela lista os estúdios e quantas pessoas há em cada um; o dono remove a equipe e então exclui.
+5. **Estúdio com outros integrantes bloqueia a exclusão.** Apagar levaria junto o trabalho da equipe. A tela lista os estúdios e quantas pessoas há em cada um; o dono passa o estúdio para alguém da equipe (ADR 0013, decisão 9) ou remove a equipe, e então exclui.
 6. **Assinatura paga é cancelada no Stripe antes de apagar.** Se o Stripe não responder, nada é apagado e a pessoa tenta de novo (senão ele continuaria cobrando um estúdio que não existe mais). O cliente no Stripe e os registros de pagamento ficam lá pelo prazo legal; `billing_incidents` perde o vínculo com o estúdio (o banco põe `NULL`).
 7. **Em estúdios de outras pessoas**, a pessoa sai da equipe e o que ela fez continua lá, sem autor (`author_id`, `actor_id`, `uploaded_by` viram `NULL`).
 8. **Confirmação por e-mail** depois da exclusão, com os nomes dos estúdios apagados. O log guarda só o ID do usuário e a quantidade de estúdios, sem nome nem e-mail.
@@ -25,4 +25,4 @@ A LGPD dá ao titular o direito de receber os próprios dados (portabilidade, ar
 
 - Nova tabela `data_exports` e nova página **Configurações → Privacidade e dados** (`/settings/privacy`).
 - O Docker ganhou o serviço `scheduler` (`php artisan schedule:work`).
-- Pendentes: transferir o estúdio para outra pessoa (destravaria a exclusão com equipe), apagar o cliente no Stripe a pedido e os textos legais (termos de uso e política de privacidade), que precisam de revisão jurídica.
+- Pendentes: apagar o cliente no Stripe a pedido e os textos legais (termos de uso e política de privacidade), que precisam de revisão jurídica.

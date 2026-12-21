@@ -34,5 +34,6 @@ return [
         'not_self' => 'You cannot change your own access.',
         'owner_fixed' => 'The studio owner cannot be changed or removed.',
         'owner_cannot_leave' => 'The owner cannot leave their own studio.',
+        'transfer_owner_only' => 'Only the owner can hand the studio over to someone else.',
     ],
 ];

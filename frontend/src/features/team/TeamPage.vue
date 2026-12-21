@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LogOut, MoreHorizontal, ShieldCheck, Trash2, UserPlus, X } from '@lucide/vue'
+import { Crown, LogOut, MoreHorizontal, ShieldCheck, Trash2, UserPlus, X } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -29,6 +29,7 @@ import {
 } from './api'
 import InviteDialog from './InviteDialog.vue'
 import MemberAccessDialog from './MemberAccessDialog.vue'
+import TransferOwnerDialog from './TransferOwnerDialog.vue'
 
 const { t } = useI18n()
 const session = useSessionStore()
@@ -50,6 +51,13 @@ const accessOpen = ref(false)
 const accessMember = ref<TeamMember | null>(null)
 const removing = ref<TeamMember | null>(null)
 const leaveOpen = ref(false)
+const transferOpen = ref(false)
+const transferTo = ref<TeamMember | null>(null)
+
+function openTransfer(m: TeamMember) {
+  transferTo.value = m
+  transferOpen.value = true
+}
 
 // Administrador cuida só de integrantes; administradores são com o dono
 function canChange(m: TeamMember) {
@@ -134,7 +142,7 @@ function permissionsText(m: { role: string; permissions: string[] }) {
           <div
             v-for="m in data.members"
             :key="m.id"
-            class="flex items-center gap-3 rounded-md px-2 py-2.5"
+            class="flex min-w-0 items-center gap-3 rounded-md px-2 py-2.5"
             :data-member="m.email"
           >
             <div
@@ -176,6 +184,14 @@ function permissionsText(m: { role: string; permissions: string[] }) {
                   <ShieldCheck />
                   {{ t('team.access.open') }}
                 </DropdownMenuItem>
+                <DropdownMenuItem
+                  v-if="isOwner"
+                  data-testid="transfer-open"
+                  @select="openTransfer(m)"
+                >
+                  <Crown />
+                  {{ t('team.transfer.open') }}
+                </DropdownMenuItem>
                 <DropdownMenuItem class="text-destructive" @select="removing = m">
                   <Trash2 />
                   {{ t('team.remove') }}
@@ -196,7 +212,7 @@ function permissionsText(m: { role: string; permissions: string[] }) {
           <div
             v-for="i in data.invitations"
             :key="i.id"
-            class="flex items-center gap-3 rounded-md px-2 py-2"
+            class="flex min-w-0 items-center gap-3 rounded-md px-2 py-2"
             :data-invitation="i.email"
           >
             <div class="min-w-0 flex-1">
@@ -218,6 +234,14 @@ function permissionsText(m: { role: string; permissions: string[] }) {
           </div>
         </CardContent>
       </Card>
+
+      <p
+        v-if="data.my_role === 'owner' && data.members.length > 1"
+        class="text-sm text-muted-foreground"
+        data-testid="owner-leave-hint"
+      >
+        {{ t('team.ownerLeaveHint') }}
+      </p>
 
       <!-- Quem não é dono pode sair da equipe -->
       <Card v-if="data.my_role !== 'owner'">
@@ -241,6 +265,11 @@ function permissionsText(m: { role: string; permissions: string[] }) {
 
     <InviteDialog v-model:open="inviteOpen" :can-invite-admin="isOwner" />
     <MemberAccessDialog v-model:open="accessOpen" :member="accessMember" :can-set-admin="isOwner" />
+    <TransferOwnerDialog
+      v-model:open="transferOpen"
+      :member="transferTo"
+      :workspace="session.currentWorkspace?.name ?? ''"
+    />
     <ConfirmDialog
       :open="!!removing"
       :title="t('team.removeTitle', { name: removing?.name ?? '' })"

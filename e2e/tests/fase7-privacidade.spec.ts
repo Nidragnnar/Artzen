@@ -73,10 +73,14 @@ test('estúdio com equipe impede a exclusão', async ({ browser }) => {
   const emailOutra = emailUnico('equipe')
   await cadastrar(outra, 'Eva Equipe', emailOutra)
   const codigo = `App\\Models\\Workspace::find('${ws}')->members()->attach(App\\Models\\User::where('email', '${emailOutra}')->value('id'), ['role' => 'member', 'permissions' => []]);`
-  const r = spawnSync('docker', ['compose', 'exec', '-T', 'php', 'php', 'artisan', 'tinker', `--execute=${codigo}`], {
-    cwd: '..',
-    encoding: 'utf8',
-  })
+  const r = spawnSync(
+    'docker',
+    ['compose', 'exec', '-T', 'php', 'php', 'artisan', 'tinker', `--execute=${codigo}`],
+    {
+      cwd: '..',
+      encoding: 'utf8',
+    },
+  )
   expect(r.status, r.stderr).toBe(0)
 
   await dona.goto('/settings/privacy')

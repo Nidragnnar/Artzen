@@ -68,7 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/exports', [AccountController::class, 'requestExport'])->name('exports.store');
         Route::get('/exports/{export}/download', [AccountController::class, 'download'])->whereUuid('export')->name('exports.download');
         Route::get('/deletion', [AccountController::class, 'deletion'])->name('deletion');
-        Route::delete('/', [AccountController::class, 'destroy'])->middleware('throttle:account-delete')->name('destroy');
+        Route::delete('/', [AccountController::class, 'destroy'])->middleware('throttle:password')->name('destroy');
     });
 
     // Conteúdo de arquivo: link assinado e temporário + sessão de integrante (fora do cabeçalho de workspace,
@@ -99,6 +99,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/team/members/{member}', [TeamController::class, 'update'])->whereUuid('member')->name('team.update');
         Route::delete('/team/members/{member}', [TeamController::class, 'remove'])->whereUuid('member')->name('team.remove');
         Route::post('/team/leave', [TeamController::class, 'leave'])->name('team.leave');
+        Route::post('/team/members/{member}/transfer', [TeamController::class, 'transfer'])->whereUuid('member')->middleware('throttle:password')->name('team.transfer');
 
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 

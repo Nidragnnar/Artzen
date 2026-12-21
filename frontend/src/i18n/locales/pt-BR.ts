@@ -169,10 +169,10 @@ export default {
       description:
         'Apaga de vez a sua conta e os estúdios de que você é dono, com clientes, comissões, transações, portfólio e arquivos. Não dá para desfazer.',
       owned: 'Serão apagados junto os estúdios:',
-      blockedTitle: 'Antes, remova os integrantes destes estúdios:',
+      blockedTitle: 'Antes, passe estes estúdios para outra pessoa ou remova a equipe:',
       blockedItem: '{name}: um integrante | {name}: {count} integrantes',
       blockedHint:
-        'Ainda não é possível passar um estúdio para outra pessoa. Remova a equipe na página Equipe de cada estúdio.',
+        'Na página Equipe de cada estúdio, use o menu "…" ao lado de alguém e escolha "Passar o estúdio". Depois disso o estúdio continua com a equipe, e você pode excluir a conta.',
       exportFirst: 'Dica: baixe seus dados antes de excluir.',
       action: 'Excluir minha conta',
       confirmTitle: 'Excluir a conta de vez?',
@@ -501,6 +501,7 @@ export default {
         member_updated: 'Acesso de {name} alterado',
         member_removed: '{name} foi removido(a) da equipe',
         left: '{name} saiu da equipe',
+        ownership_transferred: '{from} passou o estúdio para {name}',
       },
     },
   },
@@ -923,6 +924,19 @@ export default {
     leaveTitle: 'Sair deste estúdio',
     leaveText: 'Você deixa de ver os dados deste estúdio. Para voltar, precisa de um novo convite.',
     leaveConfirm: 'Sair do estúdio {name}?',
+    ownerLeaveHint:
+      'Como dono, você não pode sair. Para deixar o estúdio, passe-o antes para outra pessoa da equipe (menu "…" ao lado dela).',
+    transfer: {
+      open: 'Passar o estúdio',
+      title: 'Passar o estúdio {workspace} para {name}?',
+      text: '{name} vira dono: cuida da equipe, do plano e pode excluir o estúdio. Só o dono pode desfazer, passando de volta.',
+      youAdmin: 'Você continua na equipe como administrador e pode sair depois.',
+      billing:
+        'Assinatura paga continua no cartão atual até alguém trocar em "Plano e uso → Gerenciar assinatura".',
+      confirm: 'Passar o estúdio',
+      sending: 'Passando…',
+      done: '{name} agora é dono do estúdio. Você ficou como administrador.',
+    },
     left: 'Você saiu do estúdio {name}.',
     lost: 'Você não faz mais parte daquele estúdio. Agora você está em {name}.',
     role: {
