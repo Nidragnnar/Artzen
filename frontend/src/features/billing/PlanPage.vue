@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, CreditCard, ExternalLink, Sparkles } from '@lucide/vue'
+import { Check, CreditCard, ExternalLink, Sparkles, TriangleAlert } from '@lucide/vue'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -178,6 +178,22 @@ async function onCancel() {
         </CardHeader>
         <CardContent class="grid gap-4">
           <p class="text-sm text-muted-foreground" data-testid="plan-status">{{ status }}</p>
+          <!-- Cartão recusado na renovação -->
+          <div
+            v-if="billing.data.value?.subscription?.payment_failed"
+            role="alert"
+            class="flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm"
+            data-testid="payment-failed"
+          >
+            <TriangleAlert class="mt-0.5 size-4 shrink-0 text-warning" />
+            <p>
+              {{
+                billing.data.value.can_manage
+                  ? t('billing.paymentFailed')
+                  : t('billing.paymentFailedMember')
+              }}
+            </p>
+          </div>
           <!-- Pago com cartão: tudo se gerencia no portal do Stripe -->
           <div v-if="isStripe && billing.data.value?.can_manage" class="grid gap-1">
             <Button

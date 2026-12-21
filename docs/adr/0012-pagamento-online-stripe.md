@@ -18,6 +18,12 @@ A Fase 5 deixou planos, limites e assinaturas prontos, com ativação manual. O 
 8. **Só dono e administrador** abrem checkout e portal. Falha do Stripe (chave errada, fora do ar) vira 503 `payment_unavailable` com mensagem clara, e o motivo vai para o log.
 9. **Stripe CLI opcional no Docker** (perfil `stripe`) para receber webhooks no computador, e o comando `billing:stripe-setup` cria o preço a partir de `config/plans.php`.
 
+10. **Revisão pelas boas práticas do Stripe (2026-12-21):**
+    - O estúdio é achado pelo **cliente do Stripe** (`stripe_customer_id`); o metadata `workspace_id` só vale para estúdio que ainda não tem cliente ligado (primeiro evento antes do `checkout.session.completed`).
+    - **Cartão recusado** (`invoice.payment_failed` / `past_due`): `subscriptions.payment_failed_at`, e-mail ao dono uma vez por sequência de falhas e aviso na tela. `invoice.paid` limpa. A fatura chega à assinatura por `parent.subscription_details.subscription` (API atual).
+    - **Contestação, reembolso e alerta de fraude** ficam em `billing_incidents` para quem opera o Artzen (`billing:incidents`). Nenhuma ação automática: reembolso pode ser parcial e alerta pode ser falso.
+    - `integration_identifier` fixo nas sessões de checkout.
+
 ## Consequências
 
 - Preço muda em `config/plans.php` + `billing:stripe-setup` (cria um preço novo; assinaturas antigas continuam no preço antigo até migrar pelo Stripe).

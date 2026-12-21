@@ -806,6 +806,10 @@ export default {
     activeUntil: 'Ativo até {date}',
     activeOpen: 'Ativo até você cancelar',
     freeForever: 'Sem custo e sem prazo.',
+    paymentFailed:
+      'O cartão recusou a última cobrança. O plano continua ativo enquanto o Stripe tenta de novo: atualize o pagamento em "Gerenciar assinatura".',
+    paymentFailedMember:
+      'O cartão recusou a última cobrança do plano. Avise quem cuida da assinatura do estúdio.',
     usage: 'Uso do estúdio',
     unlimited: 'Ilimitado',
     of: '{used} de {limit}',

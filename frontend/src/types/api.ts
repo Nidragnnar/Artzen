@@ -473,6 +473,8 @@ export interface Billing {
     started_at: string
     current_period_end: string | null
     cancel_at_period_end: boolean
+    // Cartão recusado: o Stripe segue tentando e o plano ainda vale
+    payment_failed?: boolean
   } | null
   // Pagamento online: planos que dá para assinar com cartão e se há portal do Stripe
   stripe: { plans: PlanCode[]; portal: boolean }

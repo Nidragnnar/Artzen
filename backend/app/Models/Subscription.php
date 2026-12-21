@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property ?CarbonImmutable $current_period_end
  * @property ?CarbonImmutable $ended_at
  * @property bool $cancel_at_period_end
+ * @property ?CarbonImmutable $payment_failed_at
  */
 class Subscription extends Model
 {
@@ -40,6 +41,7 @@ class Subscription extends Model
             'started_at' => 'immutable_datetime',
             'current_period_end' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',
+            'payment_failed_at' => 'immutable_datetime',
         ];
     }
 

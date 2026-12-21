@@ -1,10 +1,13 @@
 <?php
 
+use App\Mail\PaymentFailedMail;
+use App\Models\BillingIncident;
 use App\Models\Client;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Services\Billing\StripeGateway;
+use Illuminate\Support\Facades\Mail;
 use Stripe\Exception\AuthenticationException;
 
 beforeEach(function () {
@@ -34,6 +37,13 @@ beforeEach(function () {
             $this->calls[] = ['portal' => $customerId];
 
             return 'https://billing.stripe.com/p/session/test_1';
+        }
+
+        public function charge(string $id): object
+        {
+            $this->calls[] = ['charge' => $id];
+
+            return (object) ['id' => $id, 'object' => 'charge', 'customer' => 'cus_123', 'amount' => 500, 'currency' => 'usd'];
         }
     };
     app()->instance(StripeGateway::class, $this->gateway);
@@ -211,4 +221,74 @@ it('Stripe fora do ar ou chave errada vira mensagem clara, sem erro 500', functi
 
     $this->postJson('/api/v1/billing/checkout', ['plan' => 'pro'])
         ->assertStatus(503)->assertJsonPath('code', 'payment_unavailable');
+});
+
+// Fatura do Stripe na API atual (assinatura dentro de parent.subscription_details)
+function faturaStripe(array $extra = []): array
+{
+    return array_replace_recursive([
+        'id' => 'in_'.uniqid(),
+        'object' => 'invoice',
+        'customer' => 'cus_123',
+        'parent' => ['type' => 'subscription_details', 'subscription_details' => ['subscription' => 'sub_123']],
+    ], $extra);
+}
+
+it('cartão recusado avisa o dono uma vez e some quando o pagamento passa', function () {
+    Mail::fake();
+    eventoStripe('customer.subscription.created', assinaturaStripe())->assertOk();
+
+    eventoStripe('invoice.payment_failed', faturaStripe())->assertOk();
+    eventoStripe('invoice.payment_failed', faturaStripe())->assertOk();
+    Mail::assertSent(PaymentFailedMail::class, 1);
+    Mail::assertSent(PaymentFailedMail::class, fn ($m) => $m->hasTo($this->ana->email) && str_ends_with($m->url, '/settings/plan'));
+    $this->getJson('/api/v1/billing')->assertJsonPath('data.subscription.payment_failed', true)->assertJsonPath('data.plan.code', 'pro');
+
+    eventoStripe('invoice.paid', faturaStripe())->assertOk();
+    $this->getJson('/api/v1/billing')->assertJsonPath('data.subscription.payment_failed', false);
+});
+
+it('assinatura em atraso pelo Stripe também marca a recusa; ativa de novo limpa', function () {
+    eventoStripe('customer.subscription.created', assinaturaStripe())->assertOk();
+    eventoStripe('customer.subscription.updated', assinaturaStripe(['status' => 'past_due']))->assertOk();
+    $this->getJson('/api/v1/billing')->assertJsonPath('data.subscription.payment_failed', true);
+
+    eventoStripe('customer.subscription.updated', assinaturaStripe(['status' => 'active']))->assertOk();
+    $this->getJson('/api/v1/billing')->assertJsonPath('data.subscription.payment_failed', false);
+});
+
+it('fatura de outro cliente não marca minha assinatura', function () {
+    Mail::fake();
+    eventoStripe('customer.subscription.created', assinaturaStripe())->assertOk();
+    eventoStripe('invoice.payment_failed', faturaStripe(['customer' => 'cus_outro']))->assertOk();
+
+    Mail::assertNothingSent();
+    $this->getJson('/api/v1/billing')->assertJsonPath('data.subscription.payment_failed', false);
+});
+
+it('registra contestação, reembolso e alerta de fraude ligados ao estúdio', function () {
+    eventoStripe('customer.subscription.created', assinaturaStripe())->assertOk();
+
+    eventoStripe('charge.dispute.created', ['id' => 'dp_1', 'object' => 'dispute', 'charge' => 'ch_1', 'amount' => 500, 'reason' => 'fraudulent'])->assertOk();
+    eventoStripe('charge.refunded', ['id' => 'ch_2', 'object' => 'charge', 'customer' => 'cus_123', 'amount' => 500, 'amount_refunded' => 200, 'currency' => 'usd'])->assertOk();
+    eventoStripe('radar.early_fraud_warning.created', ['id' => 'issfr_1', 'object' => 'radar.early_fraud_warning', 'charge' => 'ch_3', 'fraud_type' => 'made_with_stolen_card'])->assertOk();
+
+    $rows = BillingIncident::query()->orderBy('type')->get();
+    expect($rows->pluck('type')->all())->toBe(['dispute', 'early_fraud_warning', 'refund'])
+        ->and($rows->pluck('workspace_id')->unique()->all())->toBe([$this->ws->id])
+        ->and($rows->firstWhere('type', 'refund')->amount)->toBe(200)
+        ->and($rows->firstWhere('type', 'dispute')->reason)->toBe('fraudulent')
+        ->and($rows->firstWhere('type', 'early_fraud_warning')->currency)->toBe('USD')
+        ->and(collect($this->gateway->calls)->pluck('charge')->filter()->values()->all())->toBe(['ch_1', 'ch_3']);
+
+    // Ocorrências não aparecem para o estúdio, só para quem opera o Artzen
+    $this->artisan('billing:incidents')->expectsOutputToContain('Contestação')->assertSuccessful();
+});
+
+it('metadata não liga a assinatura a outro estúdio que já tem cliente no Stripe', function () {
+    [, $outro] = artista('Bruno');
+    $outro->forceFill(['stripe_customer_id' => 'cus_bruno'])->save();
+
+    eventoStripe('customer.subscription.created', assinaturaStripe(['customer' => 'cus_estranho', 'metadata' => ['workspace_id' => $outro->id]]))->assertOk();
+    expect(Subscription::query()->withoutGlobalScopes()->where('workspace_id', $outro->id)->exists())->toBeFalse();
 });

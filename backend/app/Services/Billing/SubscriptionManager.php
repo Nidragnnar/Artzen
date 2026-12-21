@@ -58,9 +58,9 @@ class SubscriptionManager
     /**
      * Estado vindo do Stripe (webhook). Atualiza a assinatura daquele id ou abre uma nova.
      */
-    public function syncStripe(Workspace $workspace, string $plan, string $ref, bool $paying, ?CarbonImmutable $periodEnd, bool $cancelAtPeriodEnd): void
+    public function syncStripe(Workspace $workspace, string $plan, string $ref, bool $paying, ?CarbonImmutable $periodEnd, bool $cancelAtPeriodEnd, bool $pastDue = false): void
     {
-        DB::transaction(function () use ($workspace, $plan, $ref, $paying, $periodEnd, $cancelAtPeriodEnd) {
+        DB::transaction(function () use ($workspace, $plan, $ref, $paying, $periodEnd, $cancelAtPeriodEnd, $pastDue) {
             DB::table('workspaces')->where('id', $workspace->id)->lockForUpdate()->first();
             $row = Subscription::query()->withoutGlobalScope('workspace')
                 ->where('workspace_id', $workspace->id)
@@ -87,7 +87,12 @@ class SubscriptionManager
                 $this->activity->log('plan.activated', $row, ['plan' => $plan, 'until' => $periodEnd?->toIso8601ZuluString()]);
             }
 
-            $row->forceFill(['current_period_end' => $periodEnd, 'cancel_at_period_end' => $cancelAtPeriodEnd])->save();
+            $row->forceFill([
+                'current_period_end' => $periodEnd,
+                'cancel_at_period_end' => $cancelAtPeriodEnd,
+                // Em atraso: guarda desde quando; voltou a pagar: limpa
+                'payment_failed_at' => $pastDue ? ($row->payment_failed_at ?? now()) : null,
+            ])->save();
         });
     }
 

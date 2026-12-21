@@ -111,7 +111,7 @@ services:
       - >-
         exec stripe listen --api-key "$$STRIPE_SECRET"
         --forward-to http://nginx/api/v1/webhooks/stripe
-        --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.subscription.paused,customer.subscription.resumed
+        --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.subscription.paused,customer.subscription.resumed,invoice.paid,invoice.payment_failed,charge.dispute.created,charge.refunded,radar.early_fraud_warning.created
     depends_on:
       - nginx
 

@@ -11,6 +11,8 @@ use Stripe\StripeClient;
  */
 class StripeGateway
 {
+    public const INTEGRATION_ID = 'artzen_assinatura_qfmzrtkw';
+
     private ?StripeClient $client = null;
 
     public function enabled(): bool
@@ -33,6 +35,8 @@ class StripeGateway
                 ? ['customer' => $workspace->stripe_customer_id]
                 : ['customer_email' => $user->email]),
             'client_reference_id' => $workspace->id,
+            // Rótulo fixo deste fluxo, para comparar no painel do Stripe
+            'integration_identifier' => self::INTEGRATION_ID,
             'metadata' => $metadata,
             'subscription_data' => ['metadata' => $metadata],
             'locale' => 'pt-BR',
@@ -56,6 +60,14 @@ class StripeGateway
         ]);
 
         return (string) $session->url;
+    }
+
+    /**
+     * Cobrança do Stripe (para saber de qual cliente é uma contestação ou alerta de fraude).
+     */
+    public function charge(string $id): object
+    {
+        return $this->client()->charges->retrieve($id);
     }
 
     public function client(): StripeClient

@@ -51,6 +51,8 @@ class BillingController extends Controller
                 'started_at' => $subscription->started_at->toIso8601ZuluString(),
                 'current_period_end' => $subscription->current_period_end?->toIso8601ZuluString(),
                 'cancel_at_period_end' => $subscription->cancel_at_period_end,
+                // Cartão recusado: o Stripe ainda tenta cobrar e o plano segue valendo por enquanto
+                'payment_failed' => $subscription->payment_failed_at !== null,
             ] : null,
             // Pagamento online: planos que dá para assinar com cartão e se há portal para gerenciar
             'stripe' => [
