@@ -1,0 +1,21 @@
+# Nada de segredos, dependências locais ou caches do desenvolvimento nas imagens de produção
+.git
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+**/node_modules
+backend/vendor
+backend/bootstrap/cache/*.php
+backend/storage/logs/*
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/testing/*
+backend/storage/framework/views/*
+backend/storage/app/*
+backend/tests
+frontend/dist
+e2e
+docs
+**/test-results
+**/playwright-report

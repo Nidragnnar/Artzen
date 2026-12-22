@@ -68,6 +68,10 @@ docker compose exec php php artisan plans:set <slug-do-estudio> pro --months=1 -
 
 Use `free` no lugar de `pro` para encerrar. O teste grátis de 14 dias o próprio artista inicia em Plano e uso.
 
+## Colocar no ar
+
+Produção numa VPS com Docker e HTTPS automático: passo a passo em [docs/publicar.md](docs/publicar.md) ([ADR 0020](docs/adr/0020-producao-vps-docker.md)). Resumo: `scripts/preparar-servidor.sh` uma vez no servidor, `backend/.env` a partir de `backend/.env.production.example`, e `./scripts/publicar.sh` para publicar e atualizar. Cópia diária do banco com `artzen:backup`.
+
 ## Testes e qualidade
 
 ```powershell

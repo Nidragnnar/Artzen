@@ -1,0 +1,89 @@
+# Testes automáticos a cada envio e pull request (backend, frontend e imagens de produção)
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Pest, Larastan, Pint)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: artzen
+          POSTGRES_PASSWORD: artzen
+          POSTGRES_DB: artzen_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U artzen -d artzen_test"
+          --health-interval 3s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DB_HOST: 127.0.0.1
+      REDIS_HOST: 127.0.0.1
+      AWS_ENDPOINT: http://127.0.0.1:8333
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, redis, intl, bcmath, gd, zip, pcntl
+          coverage: none
+      - name: Dependências
+        run: composer install --no-interaction --prefer-dist --no-progress
+      # S3 compatível igual ao do desenvolvimento (o teste do /health confere o bucket)
+      - name: Armazenamento S3 (SeaweedFS)
+        working-directory: .
+        run: |
+          docker run -d --name s3 -p 8333:8333 \
+            -v "$PWD/docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro" \
+            chrislusf/seaweedfs:latest server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
+          for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8333 && break; sleep 1; done
+      - name: Configuração
+        run: cp .env.example .env && php artisan key:generate && php artisan artzen:storage-setup
+      - name: Formatação (Pint)
+        run: ./vendor/bin/pint --test
+      - name: Análise estática (Larastan)
+        run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Testes (Pest)
+        run: php artisan test
+
+  frontend:
+    name: Frontend (tipagem, lint, Vitest, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm run build
+
+  imagens:
+    name: Imagens de produção
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP
+        run: docker build -f docker/prod/php.Dockerfile -t artzen-php:ci .
+      - name: Nginx + tela
+        run: docker build -f docker/prod/nginx.Dockerfile -t artzen-nginx:ci .

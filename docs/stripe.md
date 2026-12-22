@@ -28,6 +28,7 @@ Sem as variáveis abaixo, nada muda: o botão "Assinar com cartão" não aparece
 ## Em produção
 
 - Use a chave `sk_live_...` e crie o preço no modo real com o mesmo comando.
+- No servidor (VPS, [publicar.md](publicar.md)), o comando é `docker compose -f compose.prod.yaml --env-file backend/.env exec php php artisan billing:stripe-setup`; depois de pôr os preços no `backend/.env`, rode `./scripts/publicar.sh --sem-git`.
 - Prefira uma **chave restrita** (`rk_live_...`) em vez da `sk_live_...`, com permissão de escrita em *Checkout Sessions*, *Customer portal*, *Customers* e *Products/Prices* (este só para o `billing:stripe-setup`) e de leitura em *Charges*. Teste antes com uma `rk_test_...` e `stripe logs tail` para ver se falta alguma permissão.
 - Em *Developers → Webhooks*, cadastre `https://SEU-DOMINIO/api/v1/webhooks/stripe` com os eventos:
   `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.paid`, `invoice.payment_failed`, `charge.dispute.created`, `charge.refunded` e `radar.early_fraud_warning.created`.

@@ -28,6 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // SPA na mesma origem: cookie de sessão + CSRF do Sanctum (ADR 0005)
         $middleware->statefulApi();
+        // O PHP só é alcançado pelo Nginx (e, em produção, pelo Caddy, que troca o X-Forwarded-* do visitante):
+        // confiar no proxy faz o Laravel ver HTTPS, o domínio e o IP real (links assinados e limites por IP)
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST
+            | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
         $middleware->throttleApi('api');
         // Depois da sessão iniciada e antes da autenticação: sessão revogada no logout vira visitante
         // Idioma antes de tudo: até o 429 do limite de pedidos sai no idioma pedido

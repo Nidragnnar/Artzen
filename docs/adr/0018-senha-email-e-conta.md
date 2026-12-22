@@ -18,5 +18,5 @@ Pendente desde a Fase 1: quem esquecia a senha perdia a conta, não havia como t
 ## Consequências
 
 - Contas antigas aparecem como "não confirmadas" até abrir o link (botão "Reenviar" no aviso e na página Conta).
-- Em produção atrás de proxy com HTTPS, os proxies confiáveis precisam estar configurados, senão a assinatura do link não confere.
+- Em produção atrás de proxy com HTTPS, os proxies confiáveis precisam estar configurados, senão a assinatura do link não confere. *Resolvido no [ADR 0020](0020-producao-vps-docker.md).*
 - Não há confirmação em duas etapas (2FA) nem lista de sessões abertas.
