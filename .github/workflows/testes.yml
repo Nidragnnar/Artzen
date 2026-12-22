@@ -36,7 +36,7 @@ jobs:
       REDIS_HOST: 127.0.0.1
       AWS_ENDPOINT: http://127.0.0.1:8333
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
@@ -68,8 +68,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "24"
           cache: npm
@@ -82,7 +82,7 @@ jobs:
     name: Imagens de produção
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: PHP
         run: docker build -f docker/prod/php.Dockerfile -t artzen-php:ci .
       - name: Nginx + tela
