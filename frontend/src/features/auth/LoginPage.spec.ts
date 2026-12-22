@@ -16,6 +16,7 @@ function setup() {
       { path: '/', name: 'overview', component: { template: '<div>início</div>' } },
       { path: '/login', name: 'login', component: LoginPage },
       { path: '/register', name: 'register', component: { template: '<div />' } },
+      { path: '/forgot-password', name: 'forgot-password', component: { template: '<div />' } },
     ],
   })
   return { pinia, router }
@@ -62,7 +63,14 @@ describe('LoginPage', () => {
 
   it('entra e vai para o destino guardado', async () => {
     vi.spyOn(authApi, 'login').mockResolvedValue({
-      user: { id: 'u1', name: 'Ana Souza', email: 'ana@exemplo.com', created_at: '' },
+      user: {
+        id: 'u1',
+        name: 'Ana Souza',
+        email: 'ana@exemplo.com',
+        email_verified: true,
+        pending_email: null,
+        created_at: '',
+      },
       workspaces: [],
     })
     const { pinia, router } = setup()

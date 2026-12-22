@@ -76,9 +76,17 @@ function onSubmit() {
           </template>
         </FormField>
 
-        <div class="flex items-center gap-2">
-          <Checkbox id="remember" v-model="values.remember" />
-          <Label for="remember" class="font-normal">{{ t('auth.login.remember') }}</Label>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <Checkbox id="remember" v-model="values.remember" />
+            <Label for="remember" class="font-normal">{{ t('auth.login.remember') }}</Label>
+          </div>
+          <RouterLink
+            :to="{ name: 'forgot-password' }"
+            class="text-sm font-medium text-primary-text underline-offset-4 hover:underline"
+          >
+            {{ t('auth.login.forgot') }}
+          </RouterLink>
         </div>
 
         <Button type="submit" class="w-full" :disabled="submitting">

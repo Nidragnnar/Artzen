@@ -10,7 +10,14 @@ function to(path: string): RouteLocationNormalized {
 }
 
 const payload = {
-  user: { id: 'u1', name: 'Ana', email: 'ana@exemplo.com', created_at: '' },
+  user: {
+    id: 'u1',
+    name: 'Ana',
+    email: 'ana@exemplo.com',
+    email_verified: true,
+    pending_email: null,
+    created_at: '',
+  },
   workspaces: [],
 }
 

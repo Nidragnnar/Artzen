@@ -10,6 +10,7 @@ use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\WorkspaceResource;
 use App\Models\User;
+use App\Services\Account\EmailVerifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -25,11 +26,13 @@ class AuthController extends Controller
      *
      * @unauthenticated
      */
-    public function register(RegisterRequest $request, RegisterUser $registerUser): JsonResponse
+    public function register(RegisterRequest $request, RegisterUser $registerUser, EmailVerifier $verifier): JsonResponse
     {
         /** @var array{name: string, email: string, password: string, workspace_name?: string|null} $data */
         $data = $request->validated();
         $user = $registerUser->handle($data);
+        // Link para confirmar o e-mail (a conta já funciona; ADR 0018)
+        $verifier->send($user);
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();

@@ -11,8 +11,10 @@ use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InvitationController;
+use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PortalController;
 use App\Http\Controllers\Api\V1\PortfolioController;
+use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\ShareLinkController;
 use App\Http\Controllers\Api\V1\StudiosOverviewController;
 use App\Http\Controllers\Api\V1\SubtaskController;
@@ -35,6 +37,14 @@ Route::prefix('auth')->name('auth.')->group(function () {
         ->middleware('throttle:register')
         ->name('register');
     Route::post('/login', [AuthController::class, 'login'])->name('login');
+
+    // Esqueci minha senha e confirmação de e-mail (ADR 0018)
+    Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:password-reset')->name('password.forgot');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:password-reset')->name('password.reset');
+    Route::get('/email/verify/{user}/{hash}', [ProfileController::class, 'verify'])
+        ->middleware('throttle:public')
+        ->where(['user' => '[0-9a-f-]{36}', 'hash' => '[0-9a-f]{40}'])
+        ->name('verification.verify'); // auth.verification.verify
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -72,6 +82,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/exports/{export}/download', [AccountController::class, 'download'])->whereUuid('export')->name('exports.download');
         Route::get('/deletion', [AccountController::class, 'deletion'])->name('deletion');
         Route::delete('/', [AccountController::class, 'destroy'])->middleware('throttle:password')->name('destroy');
+        // Nome, e-mail e senha (ADR 0018)
+        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/password', [ProfileController::class, 'password'])->middleware('throttle:password')->name('password');
+        Route::put('/email', [ProfileController::class, 'email'])->middleware('throttle:password')->name('email');
+        Route::delete('/email/pending', [ProfileController::class, 'cancelEmail'])->name('email.cancel');
+        Route::post('/email/verification', [ProfileController::class, 'resend'])->middleware('throttle:verification')->name('email.resend');
     });
 
     // Conteúdo de arquivo: link assinado e temporário + sessão de integrante (fora do cabeçalho de workspace,

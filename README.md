@@ -47,6 +47,8 @@ Em **Equipe** (menu da conta), dono e administradores convidam pessoas por e-mai
 
 Em **Configurações → Privacidade e dados**, a pessoa baixa um ZIP com os próprios dados (montado pela fila, aviso por e-mail) ou exclui a conta com a senha. O serviço `scheduler` apaga os ZIPs vencidos. Detalhes no [ADR 0014](docs/adr/0014-lgpd-exportacao-e-exclusao.md).
 
+Em **Configurações → Conta**, a pessoa troca nome, e-mail (só vale depois de confirmar o novo pelo link) e senha (outros aparelhos saem da conta). O login tem "Esqueci minha senha" e o cadastro envia um link para confirmar o e-mail; no desenvolvimento, todos os e-mails chegam no Mailpit (http://localhost:8025). Detalhes no [ADR 0018](docs/adr/0018-senha-email-e-conta.md).
+
 Termos de uso (`/termos`) e política de privacidade (`/privacidade`) são páginas do servidor e o cadastro exige o aceite, gravado com a versão do texto. **Os textos são rascunho até revisão jurídica**: preencha `LEGAL_NAME`, `LEGAL_DOCUMENT`, `LEGAL_CONTACT` e `LEGAL_FORUM` e só então use `LEGAL_DRAFT=false` ([ADR 0017](docs/adr/0017-termos-e-privacidade.md)).
 
 ## Ativar um plano manualmente

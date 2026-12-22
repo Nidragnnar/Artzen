@@ -40,6 +40,9 @@ export interface User {
   id: string
   name: string
   email: string
+  // E-mail confirmado pelo link; troca pendente aguardando confirmação
+  email_verified: boolean
+  pending_email: string | null
   created_at: string
 }
 

@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner'
 import { usePermissions } from '@/composables/usePermissions'
 import { useSessionStore } from '@/stores/session'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
+import VerifyEmailBanner from '@/components/layout/VerifyEmailBanner.vue'
 import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 
@@ -51,6 +52,7 @@ watch(
         <Separator orientation="vertical" class="mr-2 data-[orientation=vertical]:h-4" />
         <h1 class="text-sm font-medium">{{ pageTitle }}</h1>
       </header>
+      <VerifyEmailBanner />
       <div class="min-w-0 flex-1 p-4 md:p-6">
         <!-- Trocar de workspace monta a página de novo (diálogos e estados do outro não ficam) -->
         <RouterView :key="session.currentWorkspace?.id" />

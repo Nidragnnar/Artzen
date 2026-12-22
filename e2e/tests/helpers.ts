@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
 // Funções comuns dos testes ponta a ponta (contas novas com e-mail único)
 
@@ -27,4 +27,27 @@ export async function testarPro(page: Page) {
   await page.getByTestId('start-trial').click()
   await expect(page.getByText('Teste grátis do Pro iniciado. Aproveite!')).toBeVisible()
   await expect(page.getByTestId('current-plan')).toContainText('Pro')
+}
+
+// Último e-mail com o assunto dado para um endereço (Mailpit); devolve o primeiro link do app
+export async function linkDoEmail(
+  request: APIRequestContext,
+  para: string,
+  assunto: RegExp,
+): Promise<string> {
+  const mailpit = 'http://localhost:8025/api/v1'
+  for (let tentativa = 0; tentativa < 30; tentativa++) {
+    const busca = await request.get(`${mailpit}/search`, { params: { query: `to:"${para}"` } })
+    const { messages } = (await busca.json()) as { messages: { ID: string; Subject: string }[] }
+    const msg = messages.find((m) => assunto.test(m.Subject))
+    if (msg) {
+      const corpo = (await (await request.get(`${mailpit}/message/${msg.ID}`)).json()) as {
+        HTML: string
+      }
+      const link = corpo.HTML.match(/href="(http:\/\/localhost:8080\/[^"]+)"/)?.[1]
+      if (link) return link.replaceAll('&amp;', '&')
+    }
+    await new Promise((r) => setTimeout(r, 500))
+  }
+  throw new Error(`E-mail "${assunto}" para ${para} não chegou`)
 }

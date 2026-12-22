@@ -36,7 +36,7 @@ Testes de isolamento entre workspaces (backend): lista só os próprios, 404 ao 
 O banco de desenvolvimento teve backup antes dos testes e foi restaurado depois (está vazio, pronto para você criar sua conta).
 
 ## Limitações e pendências
-- Sem verificação de e-mail e sem "esqueci minha senha" (precisam de envio de e-mail; ficam para antes da Fase 5).
+- Sem verificação de e-mail e sem "esqueci minha senha". **Feito depois:** [ADR 0018](../adr/0018-senha-email-e-conta.md).
 - O cadastro informa quando um e-mail já está em uso (facilita descobrir contas). Aceitável agora; rever junto com a verificação de e-mail.
 - Logs de auditoria ainda não existem (tabela `activity_logs` entra na Fase 2).
 - Sidebar mostra só Visão geral e Configurações: os outros módulos entram quando funcionarem (regra de não ter botão decorativo). "Ajuda" também não foi incluída.

@@ -102,6 +102,12 @@ export const router = createRouter({
           meta: { title: 'team.title', nav: 'settings' },
         },
         {
+          path: 'settings/account',
+          name: 'account',
+          component: () => import('@/features/account/AccountPage.vue'),
+          meta: { title: 'account.title', nav: 'settings' },
+        },
+        {
           path: 'settings/privacy',
           name: 'privacy',
           component: () => import('@/features/account/PrivacyPage.vue'),
@@ -131,6 +137,26 @@ export const router = createRouter({
           name: 'register',
           component: () => import('@/features/auth/RegisterPage.vue'),
           meta: { title: 'auth.register.title' },
+        },
+        {
+          path: 'forgot-password',
+          name: 'forgot-password',
+          component: () => import('@/features/auth/ForgotPasswordPage.vue'),
+          meta: { title: 'auth.forgot.title' },
+        },
+      ],
+    },
+    // Link do e-mail de nova senha: abre logado ou não (ADR 0018)
+    {
+      path: '/reset-password',
+      component: () => import('@/layouts/AuthLayout.vue'),
+      meta: { optionalAuth: true },
+      children: [
+        {
+          path: '',
+          name: 'reset-password',
+          component: () => import('@/features/auth/ResetPasswordPage.vue'),
+          meta: { title: 'auth.reset.title' },
         },
       ],
     },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Gem, ShieldCheck, UsersRound } from '@lucide/vue'
+import { Gem, ShieldCheck, UserRound, UsersRound } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -46,6 +46,17 @@ function onThemeChange(value: unknown) {
               {{ t('billing.title') }}
             </CardTitle>
             <CardDescription>{{ t('billing.subtitle') }}</CardDescription>
+          </CardHeader>
+        </Card>
+      </RouterLink>
+      <RouterLink :to="{ name: 'account' }" class="group" data-testid="settings-account">
+        <Card class="h-full gap-1 py-4 transition-colors group-hover:border-primary/40">
+          <CardHeader class="px-4">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <UserRound class="size-4" aria-hidden="true" />
+              {{ t('account.title') }}
+            </CardTitle>
+            <CardDescription>{{ t('account.shortcut') }}</CardDescription>
           </CardHeader>
         </Card>
       </RouterLink>

@@ -23,6 +23,8 @@ const payload: SessionPayload = {
     id: 'u1',
     name: 'Ana Souza',
     email: 'ana@exemplo.com',
+    email_verified: true,
+    pending_email: null,
     created_at: '2026-12-19T12:00:00Z',
   },
   workspaces: [workspace('w1', 'Estúdio A'), workspace('w2', 'Estúdio B')],

@@ -120,4 +120,10 @@ return [
     // Pedidos por minuto na API (por usuário ou IP). Testes ponta a ponta em paralelo precisam de mais
     'api_per_minute' => (int) env('AUTH_API_PER_MINUTE', 120),
 
+    // Pedidos de "esqueci minha senha" por minuto por IP
+    'reset_per_minute' => (int) env('AUTH_RESET_PER_MINUTE', 5),
+
+    // Validade do link de confirmação de e-mail, em minutos (ADR 0018)
+    'verification_expire' => (int) env('AUTH_VERIFICATION_EXPIRE', 1440),
+
 ];

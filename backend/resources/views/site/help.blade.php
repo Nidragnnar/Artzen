@@ -128,6 +128,7 @@
                 <ul>
                     <li>{{ __('Em "Configurações → Privacidade e dados", gere um arquivo ZIP com seus dados e os arquivos dos estúdios de que você é dono. Avisamos por e-mail quando estiver pronto; o arquivo fica disponível por 7 dias.') }}</li>
                     <li>{{ __('Na mesma página você exclui a sua conta. Isso apaga de vez os estúdios de que você é dono, com tudo dentro, e cancela a assinatura paga. Não dá para desfazer.') }}</li>
+                    <li>{{ __('Em "Configurações → Conta" você troca nome, e-mail e senha. O novo e-mail só passa a valer depois que você confirmar pelo link enviado a ele. Esqueceu a senha? Na tela de entrar, use "Esqueci minha senha".') }}</li>
                     <li>{{ __('Como tratamos os dados está na') }} <a href="{{ route('site.privacy') }}">{{ __('Política de privacidade') }}</a>; {{ __('as regras de uso, nos') }} <a href="{{ route('site.terms') }}">{{ __('Termos de uso') }}</a>.</li>
                     <li>{{ __('Se o seu estúdio tem outras pessoas na equipe, passe o estúdio para alguém dela (ou remova a equipe) antes. Nos estúdios de outras pessoas, você só sai da equipe; o que fez lá continua.') }}</li>
                 </ul>

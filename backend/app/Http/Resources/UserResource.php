@@ -20,6 +20,9 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            // Só a própria pessoa recebe este recurso (sessão): estado da confirmação e troca pendente
+            'email_verified' => $this->email_verified_at !== null,
+            'pending_email' => $this->pending_email,
             'created_at' => $this->created_at?->toIso8601ZuluString(),
         ];
     }
