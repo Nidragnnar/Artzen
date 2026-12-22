@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentLocale } from '@/i18n'
 import {
   AlertTriangle,
   ClipboardList,
@@ -117,7 +118,7 @@ const currencies = computed<Currency[]>(() => {
 })
 const monthName = computed(() =>
   dash.value
-    ? new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' }).format(
+    ? new Intl.DateTimeFormat(currentLocale(), { month: 'long', timeZone: 'UTC' }).format(
         new Date(`${dash.value.today}T12:00:00Z`),
       )
     : '',
@@ -132,7 +133,7 @@ const revenueCurrency = computed(() =>
 )
 const monthLabels = computed(() =>
   (dash.value?.monthly ?? []).map((m) =>
-    new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })
+    new Intl.DateTimeFormat(currentLocale(), { month: 'short', timeZone: 'UTC' })
       .format(new Date(`${m.month}-15T12:00:00Z`))
       .replace('.', ''),
   ),

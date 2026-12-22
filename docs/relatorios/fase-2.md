@@ -48,7 +48,7 @@ O banco de desenvolvimento teve backup antes dos testes e foi restaurado depois.
 ## Limitações e pendências
 - **Pagamentos e arquivos** ainda não existem: a comissão avisa que pagamentos entram na Fase 3; "Registrar pagamento" não aparece nas ações rápidas.
 - **Limites do plano Free** (5 comissões ativas, 10 clientes) não são aplicados ainda (Fase 5).
-- Status finais (Entregue, Cancelada) não reabrem; usa-se Duplicar.
+- Status finais (Entregue, Cancelada) não reabrem; usa-se Duplicar. **Feito depois:** reabrir ([ADR 0019](../adr/0019-estudios-reabrir-planilha-miniaturas-ingles.md)).
 - A Work Queue carrega até 1000 tarefas de uma vez (aviso aparece se chegar ao limite); a lista de clientes nos formulários também vai até 1000.
 - Os seletores de comissão (filtro da Work Queue e janela da tarefa) mostram as 100 mais recentes.
 - No histórico, eventos de tarefa movida/editada não mostram o nome da tarefa, só a mudança.

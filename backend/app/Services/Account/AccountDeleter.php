@@ -85,7 +85,10 @@ class AccountDeleter
         }
 
         // 2. Arquivos guardados (apagados do armazenamento depois do banco)
-        $stored = DB::table('files')->whereIn('workspace_id', $ids)->get(['disk', 'path'])
+        $files = DB::table('files')->whereIn('workspace_id', $ids)->get(['disk', 'path', 'thumb_path']);
+        $thumbs = $files->whereNotNull('thumb_path')->map(fn ($f) => (object) ['disk' => $f->disk, 'path' => $f->thumb_path]);
+        $stored = $files->map(fn ($f) => (object) ['disk' => $f->disk, 'path' => $f->path])
+            ->merge($thumbs)
             ->merge(DataExport::query()->where('user_id', $user->id)->whereNotNull('path')->get(['disk', 'path']))
             ->map(fn ($f) => ['disk' => (string) $f->disk, 'path' => (string) $f->path])
             ->all();

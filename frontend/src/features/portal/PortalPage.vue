@@ -143,7 +143,7 @@ onBeforeUnmount(() => added.forEach((m) => m.remove()))
             >
               <a :href="img.preview_url!" target="_blank" rel="noopener" :aria-label="img.name">
                 <img
-                  :src="img.preview_url!"
+                  :src="img.thumb_url ?? img.preview_url!"
                   :alt="img.name"
                   loading="lazy"
                   class="aspect-square w-full bg-secondary/50 object-contain [image-rendering:pixelated]"

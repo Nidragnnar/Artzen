@@ -51,6 +51,13 @@ Em **Configurações → Conta**, a pessoa troca nome, e-mail (só vale depois d
 
 Termos de uso (`/termos`) e política de privacidade (`/privacidade`) são páginas do servidor e o cadastro exige o aceite, gravado com a versão do texto. **Os textos são rascunho até revisão jurídica**: preencha `LEGAL_NAME`, `LEGAL_DOCUMENT`, `LEGAL_CONTACT` e `LEGAL_FORUM` e só então use `LEGAL_DRAFT=false` ([ADR 0017](docs/adr/0017-termos-e-privacidade.md)).
 
+## Estúdios, planilha, miniaturas e idioma
+
+- Cada pessoa tem 1 estúdio próprio no Free; com o atual no Pro ou Studio, cria outros pelo seletor de estúdios (`PLANS_FREE_OWNED_WORKSPACES`, `PLANS_MAX_OWNED_WORKSPACES`).
+- Financeiro → "Exportar planilha" baixa o CSV dos lançamentos do período.
+- Imagens grandes ganham miniatura WebP na fila. Para gerar as de imagens já enviadas: `docker compose exec php php artisan files:thumbnails`.
+- Interface em português ou inglês (Configurações → Preferências, ou na tela de entrar). Detalhes no [ADR 0019](docs/adr/0019-estudios-reabrir-planilha-miniaturas-ingles.md).
+
 ## Ativar um plano manualmente
 
 Sem Stripe (ou para casos especiais, como Pix), depois de receber o pagamento:

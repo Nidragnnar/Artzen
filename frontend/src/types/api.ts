@@ -336,6 +336,8 @@ export interface StoredFile {
   tags?: string[]
   uploaded_by?: string | null
   preview_url: string | null
+  // Miniatura WebP para listas; o servidor entrega o original se ela ainda não existir
+  thumb_url: string | null
   download_url: string
   created_at: string
 }
@@ -432,6 +434,8 @@ export interface PortalFile {
   width: number | null
   height: number | null
   preview_url: string | null
+  // Miniatura WebP para listas; o servidor entrega o original se ela ainda não existir
+  thumb_url: string | null
   download_url: string
   created_at: string
 }

@@ -58,13 +58,15 @@ class PortfolioPageController extends Controller
     /**
      * Imagem pública: só se estiver em uso no portfólio publicado. Despublicar corta o acesso.
      */
-    public function image(string $slug, string $file): StreamedResponse
+    public function image(Request $request, string $slug, string $file): StreamedResponse
     {
         $profile = $this->portfolio->profile($slug) ?? abort(404);
         $stored = $this->portfolio->publicImage($profile, $file) ?? abort(404);
+        // ?miniatura=1 nas grades da página (ADR 0019)
+        $thumb = $request->boolean('miniatura') && $stored->thumb_path !== null;
 
-        return Storage::disk($stored->disk)->response($stored->path, null, [
-            'Content-Type' => $stored->mime,
+        return Storage::disk($stored->disk)->response($stored->displayPath($thumb), null, [
+            'Content-Type' => $thumb ? 'image/webp' : $stored->mime,
             'X-Content-Type-Options' => 'nosniff',
             // Cache curto: despublicar ou tornar privado vale em até 1 minuto para quem já abriu
             'Cache-Control' => 'public, max-age=60',

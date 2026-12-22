@@ -53,6 +53,6 @@ class UpdateFile
             $file->delete();
             $this->activity->log('file.deleted', $file, ['name' => $file->original_name]);
         });
-        Storage::disk($file->disk)->delete($file->path);
+        Storage::disk($file->disk)->delete(array_filter([$file->path, $file->thumb_path]));
     }
 }

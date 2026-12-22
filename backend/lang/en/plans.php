@@ -7,6 +7,8 @@ return [
         'storage_mb' => 'Your plan storage (:limit MB) is full. Delete files or check the Pro plan.',
         'portfolio_items' => 'Your plan allows up to :limit portfolio works. Check the Pro plan to publish more.',
         'members' => 'Your plan allows up to :limit members.',
+        'workspaces' => 'On the Free plan you can own :limit studio. Subscribe to Pro or Studio on the studio you already have to create another.',
+        'owned_workspaces' => 'You reached the maximum of :limit owned studios.',
     ],
     'feature' => [
         'client_portal' => 'Client tracking links are part of the Pro plan.',

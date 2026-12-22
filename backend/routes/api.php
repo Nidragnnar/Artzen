@@ -72,6 +72,7 @@ Route::prefix('portal/{token}')->name('portal.')->where(['token' => '[A-Za-z0-9]
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/workspaces', [WorkspaceController::class, 'index'])->name('workspaces.index');
+    Route::post('/workspaces', [WorkspaceController::class, 'store'])->middleware('throttle:password')->name('workspaces.store');
     // Visão consolidada de todos os estúdios da pessoa (sem estúdio ativo; ADR 0016)
     Route::get('/studios/overview', StudiosOverviewController::class)->name('studios.overview');
 
@@ -155,6 +156,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Financeiro
         Route::get('/finance/report', [FinanceController::class, 'report'])->name('finance.report');
+        Route::get('/finance/export', [FinanceController::class, 'export'])->name('finance.export');
         Route::apiResource('transactions', TransactionController::class);
 
         // Arquivos

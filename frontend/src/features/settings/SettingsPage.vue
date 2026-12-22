@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Gem, ShieldCheck, UserRound, UsersRound } from '@lucide/vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { currentLocale, setLocale, type Locale } from '@/i18n'
 import { usePreferencesStore, type Theme } from '@/stores/preferences'
 import WorkspaceSettingsForm from './WorkspaceSettingsForm.vue'
 
@@ -13,6 +15,12 @@ const preferences = usePreferencesStore()
 
 function onThemeChange(value: unknown) {
   preferences.theme = value as Theme
+}
+
+const locale = ref<Locale>(currentLocale())
+function onLocaleChange(value: unknown) {
+  locale.value = value as Locale
+  setLocale(locale.value)
 }
 </script>
 
@@ -79,17 +87,33 @@ function onThemeChange(value: unknown) {
         <CardDescription>{{ t('settings.preferences.description') }}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div class="grid max-w-xs gap-1.5">
-          <Label for="theme">{{ t('settings.preferences.theme') }}</Label>
-          <NativeSelect
-            id="theme"
-            class="w-full"
-            :model-value="preferences.theme"
-            @update:model-value="onThemeChange"
-          >
-            <NativeSelectOption value="dark">{{ t('layout.themeDark') }}</NativeSelectOption>
-            <NativeSelectOption value="light">{{ t('layout.themeLight') }}</NativeSelectOption>
-          </NativeSelect>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid max-w-xs gap-1.5">
+            <Label for="theme">{{ t('settings.preferences.theme') }}</Label>
+            <NativeSelect
+              id="theme"
+              class="w-full"
+              :model-value="preferences.theme"
+              @update:model-value="onThemeChange"
+            >
+              <NativeSelectOption value="dark">{{ t('layout.themeDark') }}</NativeSelectOption>
+              <NativeSelectOption value="light">{{ t('layout.themeLight') }}</NativeSelectOption>
+            </NativeSelect>
+          </div>
+          <div class="grid max-w-xs gap-1.5">
+            <Label for="language">{{ t('settings.preferences.language') }}</Label>
+            <NativeSelect
+              id="language"
+              class="w-full"
+              data-testid="language-select"
+              :model-value="locale"
+              @update:model-value="onLocaleChange"
+            >
+              <!-- Nome de cada idioma escrito nele mesmo -->
+              <NativeSelectOption value="pt-BR">Português (Brasil)</NativeSelectOption>
+              <NativeSelectOption value="en">English</NativeSelectOption>
+            </NativeSelect>
+          </div>
         </div>
       </CardContent>
     </Card>

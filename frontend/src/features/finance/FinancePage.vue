@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, Plus, Search, Wallet } from '@lucide/vue'
+import { currentLocale } from '@/i18n'
+import { ChevronLeft, ChevronRight, Download, Plus, Search, Wallet } from '@lucide/vue'
 import { refDebounced } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -19,7 +20,8 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useSessionStore } from '@/stores/session'
 import type { Currency, TransactionStatus, TransactionType } from '@/types/api'
 import { formatMoney, todayIn } from '@/utils/format'
-import { useFinanceReportQuery, useTransactionsQuery } from './api'
+import { notifyError } from '@/utils/notify'
+import { downloadTransactionsCsv, useFinanceReportQuery, useTransactionsQuery } from './api'
 import TransactionFormDialog from './TransactionFormDialog.vue'
 import TransactionTable from './TransactionTable.vue'
 
@@ -46,12 +48,31 @@ function goToday() {
   year.value = ty
   month.value = tm
 }
+
+// Planilha do mesmo período do relatório
+const exporting = ref(false)
+async function exportCsv() {
+  exporting.value = true
+  try {
+    await downloadTransactionsCsv({
+      period: period.value,
+      year: year.value,
+      ...(period.value === 'month' ? { month: month.value } : {}),
+    })
+  } catch (e) {
+    notifyError(e)
+  } finally {
+    exporting.value = false
+  }
+}
 const periodLabel = computed(() =>
   period.value === 'year'
     ? String(year.value)
-    : new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-        Date.UTC(year.value, month.value - 1, 1),
-      ),
+    : new Intl.DateTimeFormat(currentLocale(), {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(Date.UTC(year.value, month.value - 1, 1)),
 )
 
 // Datas do período calculadas aqui: o histórico não espera o relatório (evita lista desatualizada)
@@ -100,7 +121,7 @@ watch(currencies, (list) => {
   if (!list.includes(chartCurrency.value) && list[0]) chartCurrency.value = list[0]
 })
 const monthNames = Array.from({ length: 12 }, (_, i) =>
-  new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })
+  new Intl.DateTimeFormat(currentLocale(), { month: 'short', timeZone: 'UTC' })
     .format(Date.UTC(2026, i, 1))
     .replace('.', ''),
 )
@@ -203,6 +224,18 @@ function create(kind: TransactionType) {
         </Button>
       </div>
       <Button variant="ghost" size="sm" @click="goToday">{{ t('finance.period.current') }}</Button>
+      <Button
+        v-if="!reportBlocked"
+        variant="outline"
+        size="sm"
+        class="sm:ml-auto"
+        :disabled="exporting"
+        data-testid="finance-export"
+        @click="exportCsv"
+      >
+        <Download />
+        {{ t('finance.export') }}
+      </Button>
     </div>
 
     <PlanUpsell v-if="reportBlocked" feature="finance_annual" />

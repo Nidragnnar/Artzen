@@ -158,9 +158,21 @@ export default {
     },
     preferences: {
       title: 'Preferências',
-      description: 'Aparência desta interface neste dispositivo.',
+      description: 'Aparência e idioma desta interface neste dispositivo.',
       theme: 'Tema',
+      language: 'Idioma',
     },
+  },
+  workspaceCreate: {
+    action: 'Criar estúdio',
+    title: 'Novo estúdio',
+    description:
+      'Um espaço separado, com clientes, comissões, arquivos e plano próprios. Você será o dono.',
+    name: 'Nome do estúdio',
+    submit: 'Criar estúdio',
+    created: 'Estúdio {name} criado. Você já está nele.',
+    freeHint:
+      'O novo estúdio começa no plano Free. No Free, cada pessoa pode ter 1 estúdio próprio; para ter outro, o que você já tem precisa estar no Pro ou no Studio.',
   },
   account: {
     title: 'Conta',
@@ -398,6 +410,7 @@ export default {
     unarchivedDone: 'Comissão desarquivada.',
     statusChanged: 'Status alterado para {status}.',
     changeStatus: 'Mudar status',
+    reopenAs: 'Reabrir como',
     noTransitions: 'Status final: não há próximos passos.',
     statusNote: 'Observação (opcional)',
     duplicate: 'Duplicar',
@@ -615,6 +628,7 @@ export default {
     subtitle: 'Receitas, despesas e pagamentos. Valores em BRL e USD nunca são somados.',
     newIncome: 'Nova receita',
     newExpense: 'Nova despesa',
+    export: 'Exportar planilha',
     edit: 'Editar lançamento',
     period: {
       month: 'Mensal',

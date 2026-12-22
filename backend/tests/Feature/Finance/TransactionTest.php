@@ -5,6 +5,7 @@ use App\Models\ActivityLog;
 use App\Models\Client;
 use App\Models\Commission;
 use App\Models\Transaction;
+use App\Models\User;
 
 beforeEach(function () {
     [$this->ana, $this->wsAna] = artista('Ana');
@@ -160,4 +161,41 @@ describe('isolamento entre workspaces', function () {
         $this->postJson('/api/v1/transactions', pagamento(['commission_id' => $comissaoBruno->id]))
             ->assertUnprocessable()->assertJsonValidationErrors('commission_id');
     });
+});
+
+it('exporta a planilha do mês só com os lançamentos do estúdio, pronta para o Excel', function () {
+    $f = fn (array $a) => Transaction::factory()->for($this->wsAna)->create($a);
+    $f(['description' => 'Sinal do sprite', 'amount' => 123456, 'occurred_on' => '2026-12-02', 'commission_id' => $this->comissao->id, 'client_id' => $this->cliente->id]);
+    $f(['description' => 'Licença do Aseprite', 'amount' => 9990, 'occurred_on' => '2026-12-05', 'type' => 'expense', 'category' => 'Software']);
+    // Texto que viraria fórmula no Excel sai protegido
+    $f(['description' => '=HYPERLINK("http://mal")', 'amount' => 100, 'occurred_on' => '2026-12-06', 'status' => 'pending']);
+    $f(['description' => 'Outro mês', 'amount' => 500, 'occurred_on' => '2026-11-30']);
+    Transaction::factory()->for($this->wsBruno)->create(['description' => 'Do Bruno', 'occurred_on' => '2026-12-02']);
+
+    $res = $this->get('/api/v1/finance/export?period=month&year=2026&month=12')->assertOk();
+    expect($res->headers->get('Content-Type'))->toContain('text/csv')
+        ->and($res->headers->get('Content-Disposition'))->toContain('artzen-lancamentos-2026-12.csv');
+
+    $csv = $res->getContent();
+    $linhas = explode("\n", trim(substr($csv, 3)));
+    expect(substr($csv, 0, 3))->toBe("\xEF\xBB\xBF")
+        ->and($linhas)->toHaveCount(4)
+        ->and($linhas[0])->toBe('Data;Tipo;Descrição;Categoria;Situação;Moeda;Valor;Comissão;Cliente')
+        ->and($linhas[1])->toBe('02/12/2026;Receita;"Sinal do sprite";;Pago;BRL;1234,56;"'.$this->comissao->title.'";Carla')
+        ->and($linhas[2])->toContain(';Despesa;"Licença do Aseprite";Software;Pago;BRL;-99,90;;')
+        ->and($linhas[3])->toContain('"\'=HYPERLINK(""http://mal"")"')
+        ->and($csv)->not->toContain('Outro mês')
+        ->and($csv)->not->toContain('Do Bruno');
+});
+
+it('planilha do ano é do Pro, e sem permissão do financeiro não exporta', function () {
+    $this->get('/api/v1/finance/export?period=year&year=2026')->assertForbidden();
+    planoPro($this->wsAna);
+    $this->get('/api/v1/finance/export?period=year&year=2026')->assertOk()
+        ->assertHeader('Content-Disposition', 'attachment; filename="artzen-lancamentos-2026.csv"');
+
+    // Integrante sem acesso ao financeiro
+    $bia = User::factory()->create();
+    naEquipe($this->wsAna, $bia, 'member', []);
+    $this->actingAs($bia)->get('/api/v1/finance/export?period=month&year=2026&month=12')->assertForbidden();
 });

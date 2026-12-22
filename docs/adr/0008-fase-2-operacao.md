@@ -31,7 +31,7 @@ Transições permitidas (`App\Enums\CommissionStatus::transitions()`):
 - **Mudança em relação ao diagrama proposto no documento 00:** dois atalhos foram acrescentados. *Consulta → Aceita* (pedido fechado na conversa, sem orçamento formal) e *Em produção → Concluída* (trabalho sem etapa de revisão).
 - Status muda só pelo endpoint próprio (`POST /commissions/{id}/status`), nunca pelo PUT. Cada mudança gera uma atualização do tipo `status_change` (que não pode ser apagada) e um registro no histórico.
 - Pagamento não altera status (regra da especificação). O resumo financeiro entra na Fase 3.
-- Status finais não reabrem; para refazer um trabalho, usa-se **Duplicar** (cria uma cópia como Consulta).
+- Status finais não reabrem; para refazer um trabalho, usa-se **Duplicar** (cria uma cópia como Consulta). *Revisto no [ADR 0019](0019-estudios-reabrir-planilha-miniaturas-ingles.md): entregue reabre para produção e cancelada volta a consulta.*
 - **Arquivar** só para Concluída, Entregue ou Cancelada; comissão arquivada não muda de status até ser desarquivada.
 
 ### 3. Exclusões

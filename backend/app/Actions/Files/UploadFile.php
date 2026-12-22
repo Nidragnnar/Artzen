@@ -2,6 +2,7 @@
 
 namespace App\Actions\Files;
 
+use App\Jobs\MakeThumbnail;
 use App\Models\Commission;
 use App\Models\StoredFile;
 use App\Services\Activity\ActivityLogger;
@@ -74,6 +75,8 @@ class UploadFile
                 ])->save();
 
                 $this->tags->handle($file, $data['tags'] ?? []);
+                // Miniatura na fila, depois do commit (ADR 0019)
+                MakeThumbnail::dispatch($file->id)->afterCommit();
                 $this->activity->log('file.uploaded', $file, ['name' => $file->original_name, 'size' => $file->size_bytes, 'commission_id' => $file->commission_id]);
 
                 return $file;

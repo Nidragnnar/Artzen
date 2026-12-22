@@ -32,8 +32,10 @@ enum CommissionStatus: string
             self::InProgress => [self::Review, self::Completed, self::Cancelled],
             // Revisões: volta para produção quantas vezes precisar
             self::Review => [self::InProgress, self::Completed, self::Cancelled],
-            self::Completed => [self::Delivered, self::Review, self::Cancelled],
-            self::Delivered, self::Cancelled => [],
+            self::Completed => [self::Delivered, self::Review, self::InProgress, self::Cancelled],
+            // Reabrir (ADR 0019): entregue volta à produção; cancelada volta a ser consulta
+            self::Delivered => [self::InProgress],
+            self::Cancelled => [self::Inquiry],
         };
     }
 
@@ -42,7 +44,7 @@ enum CommissionStatus: string
         return in_array($next, $this->transitions(), true);
     }
 
-    // Entregue e cancelada encerram a comissão
+    // Entregue e cancelada encerram a comissão (dá para reabrir: transitions)
     public function isFinal(): bool
     {
         return $this === self::Delivered || $this === self::Cancelled;

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\RejectRevokedSession;
 use App\Http\Middleware\ResolveWorkspace;
+use App\Http\Middleware\SetLocale;
 use App\Support\Api\ApiExceptionRenderer;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -29,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         $middleware->throttleApi('api');
         // Depois da sessão iniciada e antes da autenticação: sessão revogada no logout vira visitante
+        // Idioma antes de tudo: até o 429 do limite de pedidos sai no idioma pedido
+        $middleware->api(prepend: [SetLocale::class]);
         $middleware->api(append: [RejectRevokedSession::class]);
 
         // Sem sessão a API responde 401; nunca tenta redirecionar para uma rota "login" que não existe

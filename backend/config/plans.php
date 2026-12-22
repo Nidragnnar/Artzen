@@ -16,6 +16,11 @@ return [
     // Dias de tolerância depois do fim do período pago, enquanto o Stripe tenta a renovação
     'grace_days' => (int) env('PLANS_GRACE_DAYS', 3),
 
+    // Estúdios próprios (ADR 0019): no Free, 1 por pessoa; os demais precisam de plano pago
+    'free_owned_workspaces' => (int) env('PLANS_FREE_OWNED_WORKSPACES', 1),
+    // Teto geral de estúdios próprios por pessoa (proteção contra abuso)
+    'max_owned_workspaces' => (int) env('PLANS_MAX_OWNED_WORKSPACES', 20),
+
     'plans' => [
         'free' => [
             'name' => 'Free',

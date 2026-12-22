@@ -122,15 +122,17 @@ class FileController extends Controller
         abort_unless($user->workspaces()->whereKey($stored->workspace_id)->exists(), 404);
 
         $download = $request->boolean('download') || ! $stored->isImage();
+        // Miniatura (ADR 0019): só na prévia, nunca no download
+        $thumb = ! $download && $request->boolean('thumb') && $stored->thumb_path !== null;
         $headers = [
-            'Content-Type' => $download ? 'application/octet-stream' : $stored->mime,
+            'Content-Type' => $download ? 'application/octet-stream' : ($thumb ? 'image/webp' : $stored->mime),
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, max-age=600',
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
         ];
 
         return Storage::disk($stored->disk)->response(
-            $stored->path,
+            $stored->displayPath($thumb),
             $stored->original_name,
             $headers,
             $download ? 'attachment' : 'inline',

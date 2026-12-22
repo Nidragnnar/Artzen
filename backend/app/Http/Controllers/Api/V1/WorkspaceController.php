@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Workspaces\CreateWorkspace;
+use App\Enums\Currency;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Workspaces\StoreWorkspaceRequest;
 use App\Http\Requests\Workspaces\UpdateWorkspaceRequest;
 use App\Http\Resources\WorkspaceResource;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\Billing\WorkspacePlan;
 use App\Services\Onboarding\OnboardingChecklist;
 use App\Support\Workspace\CurrentWorkspace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class WorkspaceController extends Controller
@@ -25,6 +30,32 @@ class WorkspaceController extends Controller
         $user = $request->user();
 
         return WorkspaceResource::collection($user->workspaces()->get());
+    }
+
+    /**
+     * Cria outro estúdio, com a pessoa como dona. Nasce no plano Free (ADR 0019).
+     */
+    public function store(StoreWorkspaceRequest $request, CreateWorkspace $create, WorkspacePlan $plans): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        /** @var array{name: string, default_currency?: string, timezone?: string} $data */
+        $data = $request->validated();
+
+        $workspace = DB::transaction(function () use ($user, $data, $create, $plans) {
+            $plans->ensureCanCreateWorkspace($user);
+
+            return $create->handle(
+                $user,
+                trim($data['name']),
+                isset($data['default_currency']) ? Currency::from($data['default_currency']) : Currency::BRL,
+                $data['timezone'] ?? 'America/Sao_Paulo',
+            );
+        });
+
+        $created = $user->workspaces()->whereKey($workspace->id)->firstOrFail();
+
+        return (new WorkspaceResource($created))->response()->setStatusCode(201);
     }
 
     /**

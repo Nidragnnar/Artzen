@@ -41,4 +41,4 @@ O banco de desenvolvimento teve backup antes dos testes e foi restaurado depois 
 - Logs de auditoria ainda não existem (tabela `activity_logs` entra na Fase 2).
 - Sidebar mostra só Visão geral e Configurações: os outros módulos entram quando funcionarem (regra de não ter botão decorativo). "Ajuda" também não foi incluída.
 - Troca entre vários workspaces está pronta na interface, mas ainda não há como criar um segundo workspace nem convidar integrantes (Studio, fase futura).
-- Textos só em pt-BR; a estrutura de tradução está pronta para inglês.
+- Textos só em pt-BR; a estrutura de tradução está pronta para inglês. **Feito depois:** interface em inglês ([ADR 0019](../adr/0019-estudios-reabrir-planilha-miniaturas-ingles.md)).

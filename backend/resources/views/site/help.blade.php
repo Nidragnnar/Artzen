@@ -62,7 +62,7 @@
                 <p>{{ __('Cada comissão tem cliente, preço, moeda, prazo, prioridade e uma etapa. As etapas seguem a ordem natural de uma encomenda:') }}</p>
                 <p><strong>{{ __('Consulta → Orçamento → Aguardando pagamento → Aceita → Em produção → Em revisão → Concluída → Entregue') }}</strong>. {{ __('Dá para cancelar em qualquer etapa antes da entrega.') }}</p>
                 <ul>
-                    <li>{{ __('O app só oferece as mudanças de etapa que fazem sentido. Ex.: uma comissão entregue não volta para produção; para refazer, use Duplicar.') }}</li>
+                    <li>{{ __('O app só oferece as mudanças de etapa que fazem sentido. Uma comissão entregue pode ser reaberta (volta para produção) e uma cancelada volta a ser consulta, pelo botão "Mudar status".') }}</li>
                     <li>{{ __('Pagamento e andamento são separados: uma comissão paga não é marcada como concluída sozinha.') }}</li>
                     <li>{{ __('Em Atualizações você registra o progresso (com porcentagem) e notas. Comissões concluídas, entregues ou canceladas podem ser arquivadas.') }}</li>
                 </ul>
@@ -79,6 +79,7 @@
                     <li>{{ __('Registre receitas e despesas, recebidas ou pendentes. Pagamentos parciais de uma comissão são registrados na própria comissão.') }}</li>
                     <li>{{ __('Valores em BRL e USD aparecem separados. O Artzen não converte moedas, porque não usa cotação automática.') }}</li>
                     <li>{{ __('O relatório mensal está em todos os planos; o anual, no Pro.') }}</li>
+                    <li>{{ __('O botão "Exportar planilha" baixa os lançamentos do período num arquivo CSV, que abre no Excel e no Google Planilhas.') }}</li>
                 </ul>
                 <p class="note">{{ __('Os pagamentos são registrados por você. O Artzen não cobra seus clientes nem movimenta dinheiro.') }}</p>
             </section>
@@ -86,6 +87,7 @@
             <section id="arquivos">
                 <h2>{{ __('Arquivos') }}</h2>
                 <p>{{ __('Envie PNG, JPG, GIF, WEBP, PSD, ZIP e outros formatos aceitos, de até :mb MB cada. O conteúdo do arquivo é conferido (não só a extensão). Os arquivos ficam privados: os links de download expiram depois de alguns minutos.', ['mb' => config('files.max_upload_mb')]) }}</p>
+                <p>{{ __('Imagens grandes ganham uma miniatura leve para as listas e galerias; o original nunca é alterado e é ele que você baixa.') }}</p>
             </section>
 
             <section id="portfolio">
@@ -108,6 +110,8 @@
                 <ul style="margin-top: 16px">
                     <li>{{ __('Veja seu plano e quanto já usou no menu da sua conta, em "Plano e uso".') }}</li>
                     <li>{{ __('Ao atingir um limite, o Artzen avisa e nada é apagado. Ao voltar do Pro para o Free, tudo continua lá; os limites valem só para coisas novas.') }}</li>
+                    <li>{{ __('Para criar outro estúdio, use o seletor de estúdios no topo do menu. No Free cada pessoa tem 1 estúdio próprio; com o estúdio atual no Pro ou no Studio, você pode criar outros (cada novo começa no Free).') }}</li>
+                    <li>{{ __('A interface também está em inglês: troque em Configurações → Preferências → Idioma, ou na tela de entrar.') }}</li>
                 </ul>
             </section>
 

@@ -172,7 +172,12 @@ const details = computed(() => {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" class="min-w-52">
             <DropdownMenuLabel class="text-xs text-muted-foreground">
-              {{ t(`commissionStatus.${commission.status}`) }} →
+              <!-- Entregue ou cancelada: as opções reabrem a comissão -->
+              {{
+                commission.status === 'delivered' || commission.status === 'cancelled'
+                  ? t('commissions.reopenAs')
+                  : `${t(`commissionStatus.${commission.status}`)} →`
+              }}
             </DropdownMenuLabel>
             <DropdownMenuItem
               v-for="s in commission.allowed_transitions"

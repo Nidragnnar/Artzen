@@ -8,6 +8,8 @@ return [
         'storage_mb' => 'O armazenamento do seu plano (:limit MB) acabou. Apague arquivos ou conheça o plano Pro.',
         'portfolio_items' => 'Seu plano permite até :limit trabalhos no portfólio. Conheça o plano Pro para publicar mais.',
         'members' => 'Seu plano permite até :limit integrantes.',
+        'workspaces' => 'No plano Free você pode ter :limit estúdio próprio. Assine o Pro ou o Studio no estúdio que você já tem para criar outro.',
+        'owned_workspaces' => 'Você chegou ao máximo de :limit estúdios próprios.',
     ],
     'feature' => [
         'client_portal' => 'Links de acompanhamento para clientes fazem parte do plano Pro.',

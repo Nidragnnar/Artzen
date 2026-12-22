@@ -6,6 +6,7 @@ use App\Enums\CommissionStatus;
 use App\Enums\CommissionUpdateType;
 use App\Models\Commission;
 use App\Services\Activity\ActivityLogger;
+use App\Services\Billing\WorkspacePlan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -15,7 +16,7 @@ use Illuminate\Validation\ValidationException;
  */
 class ChangeCommissionStatus
 {
-    public function __construct(private ActivityLogger $activity) {}
+    public function __construct(private ActivityLogger $activity, private WorkspacePlan $plan) {}
 
     public function handle(Commission $commission, CommissionStatus $to, ?string $note = null): Commission
     {
@@ -35,6 +36,10 @@ class ChangeCommissionStatus
         }
 
         return DB::transaction(function () use ($commission, $from, $to, $note) {
+            // Reabrir uma encerrada volta a contar como ativa: respeita o limite do plano
+            if ($from->isFinal() && $to->isActive()) {
+                $this->plan->check('active_commissions');
+            }
             $commission->status = $to;
             $commission->status_changed_at = now();
             $commission->save();

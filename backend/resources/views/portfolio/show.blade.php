@@ -14,7 +14,7 @@
         <header>
             <div class="head">
                 @if ($profile->avatar_file_id)
-                    <img class="avatar" src="{{ route('portfolio.public.image', ['slug' => $profile->slug, 'file' => $profile->avatar_file_id]) }}" alt="{{ $profile->display_name }}">
+                    <img class="avatar" src="{{ route('portfolio.public.image', ['slug' => $profile->slug, 'file' => $profile->avatar_file_id, 'miniatura' => 1]) }}" alt="{{ $profile->display_name }}">
                 @else
                     <div class="avatar avatar--empty" aria-hidden="true">{{ mb_strtoupper(mb_substr($profile->display_name, 0, 1)) }}</div>
                 @endif

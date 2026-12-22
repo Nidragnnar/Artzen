@@ -71,6 +71,7 @@ class PortalController extends Controller
                 'width' => $f->width,
                 'height' => $f->height,
                 'preview_url' => $f->isImage() ? "/api/v1/portal/{$token}/files/{$f->id}" : null,
+                'thumb_url' => $f->isImage() ? "/api/v1/portal/{$token}/files/{$f->id}?thumb=1" : null,
                 'download_url' => "/api/v1/portal/{$token}/files/{$f->id}?download=1",
                 'created_at' => $f->created_at?->toIso8601ZuluString(),
             ])->values(),
@@ -84,9 +85,10 @@ class PortalController extends Controller
         $stored = $this->portal->file($commission, $file) ?? abort(404);
 
         $download = $request->boolean('download') || ! $stored->isImage();
+        $thumb = ! $download && $request->boolean('thumb') && $stored->thumb_path !== null;
 
-        return Storage::disk($stored->disk)->response($stored->path, $stored->original_name, [
-            'Content-Type' => $download ? 'application/octet-stream' : $stored->mime,
+        return Storage::disk($stored->disk)->response($stored->displayPath($thumb), $stored->original_name, [
+            'Content-Type' => $download ? 'application/octet-stream' : ($thumb ? 'image/webp' : $stored->mime),
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
             'Referrer-Policy' => 'no-referrer',

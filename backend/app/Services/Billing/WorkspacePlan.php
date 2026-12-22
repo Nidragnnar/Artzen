@@ -8,6 +8,7 @@ use App\Models\Commission;
 use App\Models\PortfolioItem;
 use App\Models\StoredFile;
 use App\Models\Subscription;
+use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceInvitation;
 use App\Services\Activity\ActivityLogger;
@@ -76,6 +77,32 @@ class WorkspacePlan
         $max = $key === 'storage_mb' ? $limit * 1024 * 1024 : $limit;
         if ($used + $adding > $max) {
             throw PlanLimitException::limit($key, $limit);
+        }
+    }
+
+    /**
+     * A pessoa pode criar mais um estúdio? Ele nasce no Free, e no Free cada pessoa tem só
+     * :free_owned_workspaces estúdio próprio; teste grátis não conta como plano pago (ADR 0019).
+     */
+    public function ensureCanCreateWorkspace(User $user): void
+    {
+        // Trava a pessoa: dois pedidos ao mesmo tempo não criam dois estúdios
+        DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
+        $owned = Workspace::query()->where('owner_id', $user->id)->get();
+
+        $max = (int) config('plans.max_owned_workspaces');
+        if ($owned->count() >= $max) {
+            throw PlanLimitException::limit('owned_workspaces', $max);
+        }
+
+        $free = $owned->filter(function (Workspace $workspace) {
+            $subscription = $this->subscription($workspace);
+
+            return $subscription === null || $subscription->provider === 'trial';
+        })->count();
+        $freeLimit = (int) config('plans.free_owned_workspaces');
+        if ($free + 1 > $freeLimit) {
+            throw PlanLimitException::limit('workspaces', $freeLimit);
         }
     }
 

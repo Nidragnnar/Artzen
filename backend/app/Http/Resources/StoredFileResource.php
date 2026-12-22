@@ -38,6 +38,8 @@ class StoredFileResource extends JsonResource
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->pluck('name')->all()),
             'uploaded_by' => $this->whenLoaded('uploader', fn () => $this->uploader?->name),
             'preview_url' => $this->isImage() ? URL::temporarySignedRoute('files.content', $expires, ['file' => $this->id], absolute: false) : null,
+            // Miniatura para listas (ADR 0019); o servidor cai no original se ainda não existir
+            'thumb_url' => $this->isImage() ? URL::temporarySignedRoute('files.content', $expires, ['file' => $this->id, 'thumb' => 1], absolute: false) : null,
             'download_url' => URL::temporarySignedRoute('files.content', $expires, ['file' => $this->id, 'download' => 1], absolute: false),
             'created_at' => $this->created_at?->toIso8601ZuluString(),
         ];

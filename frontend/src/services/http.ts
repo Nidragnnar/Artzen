@@ -1,3 +1,4 @@
+import { currentLocale } from '@/i18n'
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import type { ApiErrorBody } from '@/types/api'
 
@@ -77,6 +78,8 @@ export function setAccessChangedHandler(handler: (error: ApiError) => void) {
 http.interceptors.request.use((config) => {
   const workspaceId = workspaceIdResolver()
   if (workspaceId) config.headers.set('X-Workspace-Id', workspaceId)
+  // Mensagens do servidor no idioma da interface (ADR 0019)
+  config.headers.set('X-Locale', currentLocale())
   return config
 })
 

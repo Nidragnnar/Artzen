@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentLocale } from '@/i18n'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -15,14 +16,16 @@ const [ty, tm] = props.today.split('-').map(Number) as [number, number]
 const cursor = ref({ year: ty, month: tm - 1 })
 
 const title = computed(() =>
-  new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    Date.UTC(cursor.value.year, cursor.value.month, 1),
-  ),
+  new Intl.DateTimeFormat(currentLocale(), {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(Date.UTC(cursor.value.year, cursor.value.month, 1)),
 )
 
 const weekdays = computed(() =>
   Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' }).format(
+    new Intl.DateTimeFormat(currentLocale(), { weekday: 'short', timeZone: 'UTC' }).format(
       Date.UTC(2023, 0, 1 + i), // 1/1/2023 foi domingo
     ),
   ),

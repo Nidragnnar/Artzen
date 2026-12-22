@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentLocale } from '@/i18n'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Database, HardDrive, Moon, RefreshCw, Sun, Zap } from '@lucide/vue'
@@ -33,7 +34,7 @@ const services = computed(() => {
 })
 
 const checkedAt = computed(() =>
-  data.value ? new Date(data.value.checked_at).toLocaleTimeString('pt-BR') : '',
+  data.value ? new Date(data.value.checked_at).toLocaleTimeString(currentLocale()) : '',
 )
 
 function latency(check: ServiceCheck) {

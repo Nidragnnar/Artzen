@@ -112,3 +112,20 @@ export function useDeleteTransactionMutation() {
     onSuccess: invalidate,
   })
 }
+
+/**
+ * Baixa a planilha (CSV) dos lançamentos do período (ADR 0019).
+ * Vai pelo cliente HTTP para levar sessão e estúdio ativo.
+ */
+export async function downloadTransactionsCsv(period: ReportPeriod): Promise<void> {
+  const res = await http.get<Blob>('/finance/export', { params: period, responseType: 'blob' })
+  const name =
+    /filename="([^"]+)"/.exec(String(res.headers['content-disposition'] ?? ''))?.[1] ??
+    'artzen-lancamentos.csv'
+  const url = URL.createObjectURL(res.data)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(url)
+}

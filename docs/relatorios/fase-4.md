@@ -54,7 +54,7 @@ Os testes cobrem, entre outros:
 - Celular só por emulação; leitor de tela não testado.
 - Prévia de link no Discord/WhatsApp não testada de verdade (precisa de endereço público); só conferi as meta tags.
 - Página pública usa a fonte do sistema, não a Inter do app.
-- Imagens são servidas no tamanho original (sem miniaturas). Para pixel art pequena isso é bom; ilustrações grandes podem pesar no celular.
+- Imagens são servidas no tamanho original (sem miniaturas). Para pixel art pequena isso é bom; ilustrações grandes podem pesar no celular. **Feito depois:** miniaturas WebP ([ADR 0019](../adr/0019-estudios-reabrir-planilha-miniaturas-ingles.md)).
 - Não há domínio próprio nem endereço `artzen.com/@nome` de produção: depende do `APP_URL`.
 - O cliente não pode comentar nem aprovar pelo portal (não estava na especificação).
 - Limite de portal/portfólio por plano (Free x Pro) fica para a Fase 5.

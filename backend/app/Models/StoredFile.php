@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property ?string $client_id
  * @property string $disk
  * @property string $path
+ * @property ?string $thumb_path
  * @property string $original_name
  * @property string $mime
  * @property string $extension
@@ -39,6 +40,16 @@ class StoredFile extends Model
     public const PREVIEWABLE = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
 
     protected $table = 'files';
+
+    protected $attributes = ['thumb_path' => null];
+
+    /**
+     * Caminho para listas e galerias: a miniatura quando existe, senão o original.
+     */
+    public function displayPath(bool $thumb): string
+    {
+        return $thumb && $this->thumb_path !== null ? $this->thumb_path : $this->path;
+    }
 
     protected function casts(): array
     {

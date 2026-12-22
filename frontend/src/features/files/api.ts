@@ -1,3 +1,4 @@
+import { currentLocale } from '@/i18n'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useWorkspaceKey } from '@/composables/useWorkspaceKey'
@@ -116,5 +117,5 @@ export function formatBytes(bytes: number): string {
     value /= 1024
     unit++
   }
-  return `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${units[unit]}`
+  return `${value.toLocaleString(currentLocale(), { maximumFractionDigits: 1 })} ${units[unit]}`
 }

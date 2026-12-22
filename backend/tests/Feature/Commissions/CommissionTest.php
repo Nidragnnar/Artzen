@@ -99,10 +99,35 @@ it('recusa transição inválida', function (CommissionStatus $de, string $para)
 })->with([
     'consulta direto para entregue' => [CommissionStatus::Inquiry, 'delivered'],
     'aceita direto para concluída' => [CommissionStatus::Accepted, 'completed'],
-    'entregue é final' => [CommissionStatus::Delivered, 'in_progress'],
-    'cancelada é final' => [CommissionStatus::Cancelled, 'inquiry'],
+    'entregue só reabre para produção' => [CommissionStatus::Delivered, 'review'],
+    'cancelada só reabre como consulta' => [CommissionStatus::Cancelled, 'in_progress'],
     'mesmo status' => [CommissionStatus::Review, 'review'],
 ]);
+
+it('reabre comissão entregue, concluída ou cancelada, com histórico', function () {
+    $entregue = comissao(['status' => CommissionStatus::Delivered]);
+    $this->postJson("/api/v1/commissions/{$entregue->id}/status", ['status' => 'in_progress', 'note' => 'Cliente pediu ajuste'])
+        ->assertOk()
+        ->assertJsonPath('data.status', 'in_progress');
+    expect($entregue->updates()->latest('id')->first()->from_status)->toBe(CommissionStatus::Delivered);
+
+    $concluida = comissao(['status' => CommissionStatus::Completed]);
+    $this->postJson("/api/v1/commissions/{$concluida->id}/status", ['status' => 'in_progress'])->assertOk();
+
+    $cancelada = comissao(['status' => CommissionStatus::Cancelled]);
+    $this->postJson("/api/v1/commissions/{$cancelada->id}/status", ['status' => 'inquiry'])->assertOk();
+});
+
+it('reabrir respeita o limite de comissões ativas do plano', function () {
+    config(['plans.plans.free.limits.active_commissions' => 1]);
+    comissao(['status' => CommissionStatus::InProgress]);
+    $entregue = comissao(['status' => CommissionStatus::Delivered]);
+
+    $this->postJson("/api/v1/commissions/{$entregue->id}/status", ['status' => 'in_progress'])
+        ->assertForbidden()
+        ->assertJsonPath('code', 'plan_limit');
+    expect($entregue->fresh()->status)->toBe(CommissionStatus::Delivered);
+});
 
 it('permite idas e voltas entre produção e revisão', function () {
     $c = comissao(['status' => CommissionStatus::InProgress]);

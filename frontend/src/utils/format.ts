@@ -1,10 +1,20 @@
-// Formatação de datas para a interface (pt-BR, no fuso informado)
-export function formatDate(iso: string, timeZone?: string, locale = 'pt-BR'): string {
+import { currentLocale } from '@/i18n'
+
+// Formatação de datas e valores no idioma da interface, no fuso informado
+export function formatDate(
+  iso: string,
+  timeZone?: string,
+  locale: string = currentLocale(),
+): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone }).format(new Date(iso))
 }
 
 // Data e hora curtas (histórico, atualizações)
-export function formatDateTime(iso: string, timeZone?: string, locale = 'pt-BR'): string {
+export function formatDateTime(
+  iso: string,
+  timeZone?: string,
+  locale: string = currentLocale(),
+): string {
   return new Intl.DateTimeFormat(locale, {
     dateStyle: 'short',
     timeStyle: 'short',
@@ -15,7 +25,7 @@ export function formatDateTime(iso: string, timeZone?: string, locale = 'pt-BR')
 // Prazos são datas puras (AAAA-MM-DD): formata sem conversão de fuso
 export function formatDay(
   day: string,
-  locale = 'pt-BR',
+  locale: string = currentLocale(),
   options?: Intl.DateTimeFormatOptions,
 ): string {
   return new Intl.DateTimeFormat(locale, {
@@ -26,7 +36,7 @@ export function formatDay(
 }
 
 // Prazo curto para cartões ("12 de jan.")
-export function formatShortDay(day: string, locale = 'pt-BR'): string {
+export function formatShortDay(day: string, locale: string = currentLocale()): string {
   return new Intl.DateTimeFormat(locale, {
     day: '2-digit',
     month: 'short',
@@ -40,7 +50,11 @@ export function todayIn(timeZone: string): string {
 }
 
 // Valores ficam em centavos na API (ADR 0004)
-export function formatMoney(cents: number, currency: string, locale = 'pt-BR'): string {
+export function formatMoney(
+  cents: number,
+  currency: string,
+  locale: string = currentLocale(),
+): string {
   return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(cents / 100)
 }
 
@@ -58,9 +72,10 @@ export function parseMoney(input: string): number | null {
   return Number(intPart || '0') * 100 + Number(decPart)
 }
 
-// Centavos → texto editável ("150,00")
+// Centavos → texto editável ("150,00"; em inglês, "150.00")
 export function moneyInput(cents: number): string {
-  return (cents / 100).toFixed(2).replace('.', ',')
+  const text = (cents / 100).toFixed(2)
+  return currentLocale() === 'en' ? text : text.replace('.', ',')
 }
 
 // Lista de fusos horários aceitos pelo navegador (mesma base IANA do backend)
