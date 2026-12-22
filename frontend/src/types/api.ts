@@ -521,3 +521,46 @@ export interface AccountDeletion {
   // Estúdios com outros integrantes: impedem a exclusão
   blockers: { id: string; name: string; members: number }[]
 }
+
+// Visão consolidada de todos os estúdios da pessoa
+export interface StudioSummary {
+  id: string
+  name: string
+  role: WorkspaceRole
+  plan: string
+  members: number
+  active_commissions: number
+  overdue_commissions: number
+  open_tasks: number
+  overdue_tasks: number
+  my_commissions: number
+  my_tasks: number
+  // null: a pessoa não vê o financeiro deste estúdio
+  received_month: Record<string, number> | null
+}
+
+export interface StudioDeadline {
+  type: 'commission' | 'task'
+  id: string
+  title: string
+  due_date: string
+  is_overdue: boolean
+  status?: CommissionStatus
+  column?: TaskColumn
+  client_name?: string | null
+  assignee: PersonRef | null
+  workspace: { id: string; name: string }
+}
+
+export interface StudiosOverview {
+  studios: StudioSummary[]
+  totals: {
+    active_commissions: number
+    overdue_commissions: number
+    open_tasks: number
+    my_tasks: number
+    received_month: Record<string, number>
+  }
+  deadlines: StudioDeadline[]
+  days_ahead: number
+}

@@ -34,6 +34,12 @@ export const router = createRouter({
           meta: { title: 'nav.overview' },
         },
         {
+          path: 'studios',
+          name: 'studios',
+          component: () => import('@/features/studios/StudiosPage.vue'),
+          meta: { title: 'nav.studios' },
+        },
+        {
           path: 'clients',
           name: 'clients',
           component: () => import('@/features/clients/ClientsPage.vue'),

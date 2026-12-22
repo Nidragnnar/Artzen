@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\PortalController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\ShareLinkController;
+use App\Http\Controllers\Api\V1\StudiosOverviewController;
 use App\Http\Controllers\Api\V1\SubtaskController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\TeamController;
@@ -61,6 +62,8 @@ Route::prefix('portal/{token}')->name('portal.')->where(['token' => '[A-Za-z0-9]
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/workspaces', [WorkspaceController::class, 'index'])->name('workspaces.index');
+    // Visão consolidada de todos os estúdios da pessoa (sem estúdio ativo; ADR 0016)
+    Route::get('/studios/overview', StudiosOverviewController::class)->name('studios.overview');
 
     // Dados da própria conta (LGPD): exportar e excluir
     Route::prefix('account')->name('account.')->group(function () {

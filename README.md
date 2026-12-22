@@ -41,7 +41,7 @@ Para cobrar o Pro com cartão, siga [docs/stripe.md](docs/stripe.md): chave de t
 
 ## Equipe (plano Studio)
 
-Em **Equipe** (menu da conta), dono e administradores convidam pessoas por e-mail e escolhem papel e permissões. O dono pode passar o estúdio para outra pessoa da equipe (menu "…" → Passar o estúdio). Comissões e tarefas podem ter um responsável da equipe, que recebe aviso por e-mail ([ADR 0015](docs/adr/0015-responsavel-por-tarefas-e-comissoes.md)). No ambiente local os e-mails ficam no Mailpit: http://localhost:8025. Detalhes no [ADR 0013](docs/adr/0013-equipe-e-permissoes.md).
+Em **Equipe** (menu da conta), dono e administradores convidam pessoas por e-mail e escolhem papel e permissões. O dono pode passar o estúdio para outra pessoa da equipe (menu "…" → Passar o estúdio). Comissões e tarefas podem ter um responsável da equipe, que recebe aviso por e-mail ([ADR 0015](docs/adr/0015-responsavel-por-tarefas-e-comissoes.md)). Quem participa de mais de um estúdio vê todos juntos em **Todos os estúdios** ([ADR 0016](docs/adr/0016-visao-consolidada.md)). No ambiente local os e-mails ficam no Mailpit: http://localhost:8025. Detalhes no [ADR 0013](docs/adr/0013-equipe-e-permissoes.md).
 
 ## Privacidade e dados (LGPD)
 

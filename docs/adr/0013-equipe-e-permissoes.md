@@ -27,4 +27,4 @@ O plano Studio prometia "múltiplos integrantes, permissões e gestão de equipe
 
 - Um usuário pode participar de vários estúdios (já previsto na Fase 1); o seletor no topo do menu troca entre eles.
 - Cada pessoa continua com o próprio estúdio criado no cadastro.
-- Pendentes: "visão consolidada" de vários estúdios. Responsável por tarefas e comissões: feito no ADR 0015.
+- Responsável por tarefas e comissões: ADR 0015. Visão consolidada de vários estúdios: ADR 0016.

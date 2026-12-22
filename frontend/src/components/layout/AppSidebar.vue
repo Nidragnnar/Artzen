@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  Building2,
   ClipboardList,
   FolderOpen,
   Images,
@@ -27,6 +28,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { usePermissions } from '@/composables/usePermissions'
+import { useSessionStore } from '@/stores/session'
 import NavUser from './NavUser.vue'
 import WorkspaceSwitcher from './WorkspaceSwitcher.vue'
 
@@ -37,6 +39,7 @@ const { isMobile, setOpenMobile } = useSidebar()
 // Só módulos já implementados aparecem; os demais entram em cada fase
 const items = [
   { name: 'overview', label: 'nav.overview', icon: LayoutDashboard },
+  { name: 'studios', label: 'nav.studios', icon: Building2 },
   { name: 'clients', label: 'nav.clients', icon: Users },
   { name: 'commissions', label: 'nav.commissions', icon: ClipboardList },
   { name: 'work-queue', label: 'nav.workQueue', icon: KanbanSquare },
@@ -47,8 +50,15 @@ const items = [
 ] as const
 
 const { can } = usePermissions()
-// Financeiro some para quem não tem a permissão
-const visibleItems = computed(() => items.filter((i) => i.name !== 'finance' || can('finance')))
+const session = useSessionStore()
+// Financeiro some para quem não tem a permissão; "Todos os estúdios" só com mais de um
+const visibleItems = computed(() =>
+  items.filter(
+    (i) =>
+      (i.name !== 'finance' || can('finance')) &&
+      (i.name !== 'studios' || session.workspaces.length > 1),
+  ),
+)
 
 const isActive = (name: string) => (route.meta.nav ?? route.name) === name
 
