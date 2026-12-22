@@ -67,7 +67,7 @@
     <footer class="bottom">
         <div class="wrap">
             <span>© {{ date('Y') }} Artzen</span>
-            <span><a href="{{ route('site.help') }}">{{ __('Ajuda') }}</a> · <a href="{{ route('site.home') }}#planos">{{ __('Planos') }}</a> · <a href="/login">{{ __('Entrar') }}</a></span>
+            <span><a href="{{ route('site.help') }}">{{ __('Ajuda') }}</a> · <a href="{{ route('site.home') }}#planos">{{ __('Planos') }}</a> · <a href="{{ route('site.terms') }}">{{ __('Termos de uso') }}</a> · <a href="{{ route('site.privacy') }}">{{ __('Privacidade') }}</a> · <a href="/login">{{ __('Entrar') }}</a></span>
         </div>
     </footer>
 </body>

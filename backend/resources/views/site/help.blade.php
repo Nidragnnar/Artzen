@@ -4,7 +4,7 @@
 ])
 
 @section('style')
-    .doc { display: grid; gap: 40px; grid-template-columns: 220px minmax(0, 1fr); padding: 48px 0 72px; }
+    .doc { display: grid; gap: 40px; grid-template-columns: 220px minmax(0, 1fr); padding-top: 48px; padding-bottom: 72px; }
     .toc { position: sticky; top: 88px; align-self: start; font-size: 14px; }
     .toc ol { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 2px; }
     .toc a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; }
@@ -128,6 +128,7 @@
                 <ul>
                     <li>{{ __('Em "Configurações → Privacidade e dados", gere um arquivo ZIP com seus dados e os arquivos dos estúdios de que você é dono. Avisamos por e-mail quando estiver pronto; o arquivo fica disponível por 7 dias.') }}</li>
                     <li>{{ __('Na mesma página você exclui a sua conta. Isso apaga de vez os estúdios de que você é dono, com tudo dentro, e cancela a assinatura paga. Não dá para desfazer.') }}</li>
+                    <li>{{ __('Como tratamos os dados está na') }} <a href="{{ route('site.privacy') }}">{{ __('Política de privacidade') }}</a>; {{ __('as regras de uso, nos') }} <a href="{{ route('site.terms') }}">{{ __('Termos de uso') }}</a>.</li>
                     <li>{{ __('Se o seu estúdio tem outras pessoas na equipe, passe o estúdio para alguém dela (ou remova a equipe) antes. Nos estúdios de outras pessoas, você só sai da equipe; o que fez lá continua.') }}</li>
                 </ul>
             </section>

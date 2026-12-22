@@ -15,6 +15,7 @@ export async function cadastrar(page: Page, nome: string, email: string, estudio
   await page.getByLabel('Senha', { exact: true }).fill(SENHA)
   await page.getByLabel('Confirmar senha').fill(SENHA)
   if (estudio) await page.getByLabel(/Nome do estúdio/).fill(estudio)
+  await page.getByLabel(/Li e aceito/).check()
   await page.getByRole('button', { name: 'Criar conta' }).click()
   // Primeira visita após subir o ambiente pode demorar (Vite compila sob demanda)
   await expect(page).toHaveURL('/dashboard', { timeout: 15_000 })

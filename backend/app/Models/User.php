@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -13,6 +14,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
+ * @property ?CarbonImmutable $terms_accepted_at aceite dos termos no cadastro (ADR 0017)
+ * @property ?string $terms_version
  * @property-read WorkspaceMember $membership vínculo com o workspace consultado (via Workspace::members)
  */
 #[Fillable(['name', 'email', 'password'])]
@@ -31,6 +34,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'terms_accepted_at' => 'immutable_datetime',
             'password' => 'hashed',
         ];
     }

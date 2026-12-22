@@ -34,6 +34,43 @@ class SiteController extends Controller
     }
 
     /**
+     * Termos de uso.
+     */
+    public function terms(): Response
+    {
+        return $this->page('site.terms', ['legal' => $this->legal()]);
+    }
+
+    /**
+     * Política de privacidade.
+     */
+    public function privacy(): Response
+    {
+        return $this->page('site.privacy', ['legal' => $this->legal(), 'exportDays' => (int) config('account.exports.days', 7)]);
+    }
+
+    /**
+     * Dados de quem responde pelo serviço; o que falta aparece marcado no rascunho.
+     *
+     * @return array{version: string, draft: bool, name: ?string, document: ?string, contact: ?string, forum: ?string, missing: list<string>}
+     */
+    private function legal(): array
+    {
+        $fields = ['name' => 'LEGAL_NAME', 'document' => 'LEGAL_DOCUMENT', 'contact' => 'LEGAL_CONTACT', 'forum' => 'LEGAL_FORUM'];
+        $legal = ['version' => (string) config('legal.version'), 'draft' => (bool) config('legal.draft')];
+        $missing = [];
+        foreach ($fields as $key => $env) {
+            $value = config("legal.$key");
+            $legal[$key] = is_string($value) && $value !== '' ? $value : null;
+            if ($legal[$key] === null) {
+                $missing[] = $env;
+            }
+        }
+
+        return $legal + ['missing' => $missing];
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     private function page(string $view, array $data): Response

@@ -11,6 +11,7 @@ function cadastro(array $dados = []): array
         'email' => 'ana@exemplo.com',
         'password' => 'senha-forte-1',
         'password_confirmation' => 'senha-forte-1',
+        'accept_terms' => true,
     ], $dados);
 }
 
@@ -32,6 +33,16 @@ describe('cadastro', function () {
         expect($workspace->roleOf($user)?->value)->toBe('owner');
 
         $this->assertAuthenticatedAs($user, 'web');
+        // Aceite dos termos registrado com a versão do texto
+        expect($user->terms_accepted_at)->not->toBeNull()
+            ->and($user->terms_version)->toBe(config('legal.version'));
+    });
+
+    it('exige aceitar os termos', function () {
+        $this->postJson('/api/v1/auth/register', cadastro(['accept_terms' => false]))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.accept_terms.0', 'Para criar a conta, aceite os termos de uso e a política de privacidade.');
+        expect(User::count())->toBe(0);
     });
 
     it('dá um nome padrão ao primeiro workspace', function () {

@@ -25,4 +25,4 @@ A LGPD dá ao titular o direito de receber os próprios dados (portabilidade, ar
 
 - Nova tabela `data_exports` e nova página **Configurações → Privacidade e dados** (`/settings/privacy`).
 - O Docker ganhou o serviço `scheduler` (`php artisan schedule:work`).
-- Pendentes: apagar o cliente no Stripe a pedido e os textos legais (termos de uso e política de privacidade), que precisam de revisão jurídica.
+- Pendentes: apagar o cliente no Stripe a pedido Os textos legais estão em rascunho no ADR 0017, aguardando revisão jurídica.

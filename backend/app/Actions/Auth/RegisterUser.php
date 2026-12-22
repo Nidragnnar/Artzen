@@ -24,6 +24,8 @@ class RegisterUser
                 'email' => $data['email'],
                 'password' => $data['password'],
             ]);
+            // Registro do aceite: quando e qual versão do texto
+            $user->forceFill(['terms_accepted_at' => now(), 'terms_version' => (string) config('legal.version')])->save();
 
             $workspaceName = $data['workspace_name'] ?? null;
             $workspaceName = $workspaceName ?: __('Estúdio de :name', ['name' => Str::before($user->name, ' ')]);

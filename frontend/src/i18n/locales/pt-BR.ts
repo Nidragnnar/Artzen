@@ -53,6 +53,11 @@ export default {
       welcome: 'Conta criada! Seu estúdio está pronto.',
       workspaceHint: 'Como seu estúdio aparece para você. Pode mudar depois.',
       workspacePlaceholder: 'Ex.: Estúdio Pixel da Ana',
+      termsBefore: 'Li e aceito os',
+      terms: 'Termos de uso',
+      termsAnd: 'e a',
+      privacy: 'Política de privacidade',
+      termsRequired: 'Para criar a conta, aceite os termos de uso e a política de privacidade.',
     },
     logout: {
       action: 'Sair',

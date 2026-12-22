@@ -41,6 +41,7 @@ test('dona convida, integrante aceita, ganha permissão e é removida', async ({
   await bia.getByLabel('E-mail').fill(emailBia)
   await bia.getByLabel('Senha', { exact: true }).fill(SENHA)
   await bia.getByLabel('Confirmar senha').fill(SENHA)
+  await bia.getByLabel(/Li e aceito/).check()
   await bia.getByRole('button', { name: 'Criar conta' }).click()
   await bia.getByTestId('accept-invitation').click({ timeout: 15_000 })
   await expect(bia).toHaveURL('/dashboard')
@@ -79,7 +80,10 @@ test('dona convida, integrante aceita, ganha permissão e é removida', async ({
   await expect(linhaBia).toHaveCount(0)
 
   await bia.getByRole('button', { name: 'Novo cliente' }).click()
-  await bia.getByRole('dialog').getByLabel('Nome', { exact: true }).fill('Cliente depois da remoção')
+  await bia
+    .getByRole('dialog')
+    .getByLabel('Nome', { exact: true })
+    .fill('Cliente depois da remoção')
   await bia.getByRole('dialog').getByRole('button', { name: 'Salvar' }).click()
   await expect(bia.getByText(/Você não faz mais parte daquele estúdio/)).toBeVisible()
   await expect(bia).toHaveURL('/dashboard')

@@ -47,7 +47,7 @@ Antes dos testes, fiz backup do banco; depois restaurei e limpei do armazenament
 ## Pendências
 - Pagamento online (Stripe ou outro) e emissão de recibo.
 - Studio: convites de equipe e permissões.
-- Termos de uso e política de privacidade (precisam de revisão jurídica).
+- Termos de uso e política de privacidade: rascunho publicado ([ADR 0017](../adr/0017-termos-e-privacidade.md)); falta a revisão jurídica.
 - ~~Exclusão e exportação de conta pelo próprio usuário (LGPD)~~: feito em 2026-12-21 (ADR 0014).
 
 ## Atualização: pagamento online (2026-12-20)

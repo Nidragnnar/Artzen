@@ -13,6 +13,8 @@ export interface RegisterInput {
   password: string
   password_confirmation: string
   workspace_name?: string
+  // Aceite dos termos de uso e da política de privacidade
+  accept_terms: boolean
 }
 
 export const authApi = {

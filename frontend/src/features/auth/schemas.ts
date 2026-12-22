@@ -31,6 +31,7 @@ export function registerSchema() {
         .string()
         .trim()
         .max(120, t('validation.max', { max: 120 })),
+      accept_terms: z.boolean().refine((v) => v, t('auth.register.termsRequired')),
     })
     .refine((data) => data.password === data.password_confirmation, {
       path: ['password_confirmation'],

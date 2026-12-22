@@ -78,6 +78,9 @@ class AccountExporter
                     'email' => $user->email,
                     'email_verificado_em' => $user->email_verified_at === null ? null : Carbon::parse($user->email_verified_at)->toIso8601String(),
                     'criado_em' => $user->created_at?->toIso8601String(),
+                    // Aceite dos termos e da política no cadastro (ADR 0017)
+                    'termos_aceitos_em' => $user->terms_accepted_at?->toIso8601String(),
+                    'versao_dos_termos' => $user->terms_version,
                 ],
                 'estudios' => $memberships->map(fn ($m) => [...(array) $m, 'permissions' => $this->decode($m->permissions)])->all(),
                 // Nos estúdios de outras pessoas: o que você fez lá

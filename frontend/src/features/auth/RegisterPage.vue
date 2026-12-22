@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import FormField from '@/components/shared/FormField.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { useZodForm } from '@/composables/useZodForm'
 import { safeRedirect } from '@/router'
@@ -22,6 +23,7 @@ const { values, errors, formError, submitting, submit } = useZodForm(registerSch
   password: '',
   password_confirmation: '',
   workspace_name: '',
+  accept_terms: false,
 })
 
 function onSubmit() {
@@ -127,6 +129,44 @@ function onSubmit() {
             />
           </template>
         </FormField>
+
+        <!-- Termos e política abrem em outra aba (páginas do servidor) -->
+        <div class="grid gap-1">
+          <div class="flex items-start gap-2">
+            <Checkbox
+              id="accept_terms"
+              v-model="values.accept_terms"
+              class="mt-0.5"
+              :aria-invalid="!!errors.accept_terms"
+              :aria-describedby="errors.accept_terms ? 'accept_terms-error' : undefined"
+            />
+            <label for="accept_terms" class="text-sm leading-snug text-muted-foreground">
+              {{ t('auth.register.termsBefore') }}
+              <a
+                href="/termos"
+                target="_blank"
+                rel="noopener"
+                class="font-medium text-primary-text underline-offset-4 hover:underline"
+                >{{ t('auth.register.terms') }}</a
+              >
+              {{ t('auth.register.termsAnd') }}
+              <a
+                href="/privacidade"
+                target="_blank"
+                rel="noopener"
+                class="font-medium text-primary-text underline-offset-4 hover:underline"
+                >{{ t('auth.register.privacy') }}</a>.
+            </label>
+          </div>
+          <p
+            v-if="errors.accept_terms"
+            id="accept_terms-error"
+            class="text-sm text-destructive"
+            role="alert"
+          >
+            {{ errors.accept_terms }}
+          </p>
+        </div>
 
         <Button type="submit" class="w-full" :disabled="submitting">
           {{ submitting ? t('auth.register.submitting') : t('auth.register.submit') }}
